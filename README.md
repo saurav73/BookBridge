@@ -11,6 +11,8 @@
 - **Notifications** — in-app notifications (`NotificationController`)
 - **File uploads** — book photos stored under `uploads/` (git-ignored; configure via `file.upload-dir`)
 
+The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, LOCAL_PICKUP / SHIPPING) and the AVAILABLE default for new books were re-verified against `model/` and `BookService` 2026-12-03.
+
 ## Tech
 
 Java 11, Spring Boot 2.7.14, Spring Security (session-based, see `SessionConfig`), WebSocket, JPA/Hibernate, MySQL, Maven.
@@ -61,6 +63,12 @@ Live chat uses STOMP over SockJS. Connect to `/ws`, then:
 
 Message history and REST endpoints for chat live under
 `MessageController` (`/api/messages`).
+
+Verified against `WebSocketConfig` and `MessageController` 2026-12-03:
+`/ws` SockJS endpoint, `/app` application prefix, `/topic` + `/queue`
+broker, `/user` user prefix, and `@MessageMapping("/chat")` backing the
+`/app/chat` send destination, with confirmations to
+`/user/queue/messages`.
 
 ## Tests
 
