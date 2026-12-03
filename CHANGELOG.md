@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-03
+- README: the config table and controllers row now record re-verification 2026-12-03; the Features enum values and the WebSocket docs now record re-verification 2026-12-03
+- Re-verified: the config table covers all 17 `application.properties` keys with the exact values shown (port `8080`, `ddl-auto=update`, 100 MB / 150 MB multipart caps, `file.upload-dir=uploads`, session timeout `86400`, `store-type=none`, Spring `INFO` / app `DEBUG` log levels); the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files (49 main sources + the single context-load test), `pom.xml` still pins Java 11 and Spring Boot 2.7.14 as the README states, the model layer still holds 16 classes (7 entities + 9 enums), and `uploads/` is still git-ignored with nothing tracked under it
+- Re-verified: the Features enum values still match the code (`ListingType` SELL / EXCHANGE / DONATE, `BookCondition` NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, `DeliveryMethod` LOCAL_PICKUP / SHIPPING) and new books still default to `AVAILABLE` (`Book.java` field default and `BookService`); the WebSocket docs still match the code (`/ws` SockJS endpoint, `/app` prefix, `/topic` + `/queue` broker, `/user` user prefix, `@MessageMapping("/chat")` backing `/app/chat`, confirmations to `/user/queue/messages`); `PUT /api/users/{id}/role` still backs the documented first-admin flow; every non-accessor method still carries Javadoc (only plain model getters/setters lack it)
+- No repo-relevant work shipped since 2026-11-24 — only maintenance commits; no user-facing change
+
 ## 2026-11-24
 - README: the config table and controllers row now record re-verification 2026-11-24
 - Re-verified: the config table covers all 17 `application.properties` keys with the exact values shown (port `8080`, `ddl-auto=update`, 100 MB / 150 MB multipart caps, `file.upload-dir=uploads`, session timeout `86400`, `store-type=none`, Spring `INFO` / app `DEBUG` log levels); the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files (49 main sources + the single context-load test), `pom.xml` still pins Java 11 and Spring Boot 2.7.14 as the README states, the model layer still holds 16 classes (7 entities + 9 enums), and `uploads/` is still git-ignored with nothing tracked under it
