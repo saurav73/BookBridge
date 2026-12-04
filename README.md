@@ -11,7 +11,7 @@
 - **Notifications** — in-app notifications (`NotificationController`)
 - **File uploads** — book photos stored under `uploads/` (git-ignored; configure via `file.upload-dir`) and served back at `/uploads/**` by `WebConfig`
 
-The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, LOCAL_PICKUP / SHIPPING) and the AVAILABLE default for new books were re-verified against `model/` and `BookService` 2026-12-03.
+The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, LOCAL_PICKUP / SHIPPING) and the AVAILABLE default for new books were re-verified against `model/` and `BookService` 2026-12-04.
 
 ## Tech
 
@@ -45,7 +45,7 @@ table below), then run:
 | `server.servlet.session.timeout` | Session timeout in seconds (default `86400` = 24 hours) |
 | `spring.session.store-type` | Session storage backend — set to `none` in `application.properties`, so sessions are in-memory only and are not persisted across restarts |
 
-All 17 keys above verified against `src/main/resources/application.properties` 2026-12-03 — every key is present with the value shown.
+All 17 keys above verified against `src/main/resources/application.properties` 2026-12-04 — every key is present with the value shown.
 
 Sessions use a `BOOK_BRIDGE_SESSION` cookie (max age `86400`, path `/`), backed by the in-memory `MapSessionRepository` in `SessionConfig`. `WebConfig` also allows CORS from `http://localhost:3000` and `http://localhost:8080` (all methods, credentials allowed).
 
@@ -66,7 +66,7 @@ Live chat uses STOMP over SockJS. Connect to `/ws`, then:
 Message history and REST endpoints for chat live under
 `MessageController` (`/api/messages`).
 
-Verified against `WebSocketConfig` and `MessageController` 2026-12-03:
+Verified against `WebSocketConfig` and `MessageController` 2026-12-04:
 `/ws` SockJS endpoint, `/app` application prefix, `/topic` + `/queue`
 broker, `/user` user prefix, and `@MessageMapping("/chat")` backing the
 `/app/chat` send destination, with confirmations to
@@ -85,7 +85,7 @@ The suite is currently a single Spring context-load test
 
 | Path | What it is |
 |---|---|
-| `src/main/java/com/bookbridge/controller/` | REST + WebSocket controllers (9 controllers; 49 main Java sources + the single context-load test = 50 Java files in total, counted from `src/`) — the 9 controllers expose 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE), counted from `src/main/java/` and re-verified 2026-12-03 |
+| `src/main/java/com/bookbridge/controller/` | REST + WebSocket controllers (9 controllers; 49 main Java sources + the single context-load test = 50 Java files in total, counted from `src/`) — the 9 controllers expose 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE), counted from `src/main/java/` and re-verified 2026-12-04 |
 | `src/main/java/com/bookbridge/config/` | 3 config classes: `SessionConfig` (session-based auth), `WebConfig`, and `WebSocketConfig` (STOMP over SockJS) — counted from `config/` |
 | `src/main/java/com/bookbridge/model/` | JPA entities — 16 classes: 7 entities (`Book`, `Category`, `Chat`, `Message`, `Notification`, `Transaction`, `User`) + 9 enums (`BookCondition`, `BookStatus`, `DeliveryMethod`, `ListingType`, `MessageStatus`, `NotificationType`, `TransactionStatus`, `TransactionType`, `UserRole`), counted from `model/` |
 | `src/main/java/com/bookbridge/repository/` | Spring Data repositories (7, counted from `repository/`) |
