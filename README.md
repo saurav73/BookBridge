@@ -9,7 +9,7 @@
 - **Real-time chat** — WebSocket-based messaging between users (`ChatController`, `MessageController`, `WebSocketConfig`)
 - **Transactions** — buy/sell/exchange flows (`TransactionController`)
 - **Notifications** — in-app notifications (`NotificationController`)
-- **File uploads** — book photos stored under `uploads/` (git-ignored; configure via `file.upload-dir`)
+- **File uploads** — book photos stored under `uploads/` (git-ignored; configure via `file.upload-dir`) and served back at `/uploads/**` by `WebConfig`
 
 The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, LOCAL_PICKUP / SHIPPING) and the AVAILABLE default for new books were re-verified against `model/` and `BookService` 2026-12-03.
 
@@ -46,6 +46,8 @@ table below), then run:
 | `spring.session.store-type` | Session storage backend — set to `none` in `application.properties`, so sessions are in-memory only and are not persisted across restarts |
 
 All 17 keys above verified against `src/main/resources/application.properties` 2026-12-03 — every key is present with the value shown.
+
+Sessions use a `BOOK_BRIDGE_SESSION` cookie (max age `86400`, path `/`), backed by the in-memory `MapSessionRepository` in `SessionConfig`. `WebConfig` also allows CORS from `http://localhost:3000` and `http://localhost:8080` (all methods, credentials allowed).
 
 **First admin:** registration always creates a `USER` and there is no seed
 admin, so promote the first admin directly in MySQL
