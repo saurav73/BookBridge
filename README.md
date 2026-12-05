@@ -72,6 +72,104 @@ broker, `/user` user prefix, and `@MessageMapping("/chat")` backing the
 `/app/chat` send destination, with confirmations to
 `/user/queue/messages`.
 
+## API reference
+
+All 46 REST endpoints, counted from `src/main/java/` 2026-12-05.
+Base URL is `http://localhost:8080` (see `server.port`). Auth is
+session-based: log in once and the `BOOK_BRIDGE_SESSION` cookie
+authenticates later calls.
+
+### Auth — `/api/auth`
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/register` | Register a new user; optional ID-card and PAN document uploads (`idCardImage`, `panDocumentImage`) |
+| POST | `/login` | Log in, start a session |
+| POST | `/logout` | Log out, end the session |
+| GET | `/current-user` | The currently logged-in user |
+
+### Admin — `/api/admin`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/dashboard` | Admin dashboard statistics; ADMIN role only |
+
+### Books — `/api/books`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | List books, paginated (`page=0`, `size=10`, `sort=createdAt`) |
+| GET | `/{id}` | One book by id |
+| GET | `/user/{userId}` | Books listed by one user |
+| GET | `/my-books` | The logged-in user's own books |
+| GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, paginated) |
+| POST | `/` | Create a listing (multipart form; optional `image` photo) |
+| PUT | `/{id}` | Update a listing |
+| PUT | `/{id}/status` | Change a book's status |
+| DELETE | `/{id}` | Delete a listing |
+
+### Categories — `/api/categories`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | All categories |
+| GET | `/{id}` | One category by id |
+| POST | `/` | Create a category |
+| PUT | `/{id}` | Update a category |
+| DELETE | `/{id}` | Delete a category |
+
+### Chats — `/api/chats`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | The logged-in user's chats |
+| GET | `/{id}` | One chat by id |
+| POST | `/find-or-create` | Find the chat with another user (optional `bookId`) or create it |
+| DELETE | `/{id}` | Delete a chat |
+
+### Messages — `/api/messages`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/chat/{chatId}` | Messages in one chat |
+| POST | `/send` | Send a message (REST path; live chat also works over WebSocket, see above) |
+| PUT | `/{id}/read` | Mark a message read |
+| DELETE | `/{id}` | Delete a message |
+| GET | `/unread-count` | Unread message count for the logged-in user |
+
+### Notifications — `/api/notifications`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | The logged-in user's notifications |
+| GET | `/unread` | Unread notifications |
+| GET | `/unread-count` | Unread notification count |
+| PUT | `/{id}/read` | Mark a notification read |
+| PUT | `/mark-all-read` | Mark all notifications read |
+| DELETE | `/{id}` | Delete a notification |
+
+### Transactions — `/api/transactions`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | All transactions; ADMIN role only |
+| GET | `/{id}` | One transaction; participants and admins only |
+| GET | `/my-sales` | The logged-in user's sales |
+| GET | `/my-purchases` | The logged-in user's purchases |
+| POST | `/` | Create a transaction |
+| PUT | `/{id}/status` | Change a transaction's status |
+| DELETE | `/{id}` | Delete a transaction |
+
+### Users — `/api/users`
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/` | All users |
+| GET | `/{id}` | One user by id |
+| PUT | `/{id}` | Update a user |
+| PUT | `/{id}/role` | Change a user's role (ADMIN; also the first-admin bootstrap, see above) |
+| DELETE | `/{id}` | Delete a user |
+
 ## Tests
 
 ```bash
