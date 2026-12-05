@@ -2,6 +2,13 @@
 
 Dated record of shipped work.
 
+## 2026-12-05
+- README: added a full API reference — all 46 REST endpoints (method, path, purpose) grouped by controller, with the session-cookie auth, book list/search pagination and filter params, the optional `image` upload on book create, the optional ID-card/PAN uploads on register, and the ADMIN-only / participant-only scopes, all read from the controllers
+- README: Setup/Tech now states no Maven install is needed — the `mvnw` wrapper (3.3.2) downloads Maven 3.9.9 on first run — and names spring-boot-devtools (auto-restart while developing), which the pom already declares
+- pom.xml: dropped the dead Lombok exclude from the spring-boot-maven-plugin configuration — Lombok is not a dependency anywhere in the project, so the exclude was a no-op
+- Re-verified while building the API reference: the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files (49 main sources + the single context-load test), the model layer still holds 16 classes (7 entities + 9 enums), `mvnw` is still mode 100755 in git, and `uploads/` is still git-ignored with no `uploads/` directory present
+- No repo-relevant work shipped since 2026-12-04 — only maintenance commits; no user-facing change
+
 ## 2026-12-04
 - README: documented the `/uploads/**` static serving of book photos, the CORS origins (`http://localhost:3000`, `http://localhost:8080`, credentials allowed) and the `BOOK_BRIDGE_SESSION` cookie (max age `86400`, path `/`, in-memory `MapSessionRepository`) from `WebConfig` and `SessionConfig`; the config table, controllers row, Features enum values and WebSocket docs now record re-verification 2026-12-04
 - Re-verified: the config table covers all 17 `application.properties` keys with the exact values shown (port `8080`, `ddl-auto=update`, 100 MB / 150 MB multipart caps, `file.upload-dir=uploads`, session timeout `86400`, `store-type=none`, Spring `INFO` / app `DEBUG` log levels, dialect `MySQL8Dialect`); the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files (49 main sources + the single context-load test), `pom.xml` still pins Java 11 and Spring Boot 2.7.14 as the README states, the model layer still holds 16 classes (7 entities + 9 enums), and `uploads/` is still git-ignored with nothing tracked under it
