@@ -15,7 +15,7 @@ The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / U
 
 ## Tech
 
-Java 11, Spring Boot 2.7.14, Spring Security (session-based, see `SessionConfig`), WebSocket, JPA/Hibernate, MySQL, Maven.
+Java 11, Spring Boot 2.7.14, Spring Security (session-based, see `SessionConfig`), WebSocket, JPA/Hibernate, MySQL, Maven (via the `mvnw` wrapper — no Maven install needed; the wrapper downloads Maven 3.9.9 on first run), spring-boot-devtools (auto-restart while developing).
 
 ## Setup
 
