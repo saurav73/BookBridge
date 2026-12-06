@@ -100,14 +100,14 @@ authenticates later calls.
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/` | List books, paginated (`page=0`, `size=10`, `sort=createdAt`) |
+| GET | `/` | List books, paginated (`page=0`, `size=10`, `sort=createdAt`, `direction=DESC` — ASC or DESC) |
 | GET | `/{id}` | One book by id |
 | GET | `/user/{userId}` | Books listed by one user |
 | GET | `/my-books` | The logged-in user's own books |
-| GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, paginated) |
+| GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, `direction=DESC` — ASC or DESC, paginated) |
 | POST | `/` | Create a listing (multipart form; optional `image` photo) |
 | PUT | `/{id}` | Update a listing |
-| PUT | `/{id}/status` | Change a book's status |
+| PUT | `/{id}/status` | Change a book's status (`status` query param, a `BookStatus` value); the book owner only |
 | DELETE | `/{id}` | Delete a listing |
 
 ### Categories — `/api/categories`
@@ -158,8 +158,8 @@ authenticates later calls.
 | GET | `/{id}` | One transaction; participants and admins only |
 | GET | `/my-sales` | The logged-in user's sales |
 | GET | `/my-purchases` | The logged-in user's purchases |
-| POST | `/` | Create a transaction |
-| PUT | `/{id}/status` | Change a transaction's status |
+| POST | `/` | Create a transaction (`bookId`, `type` SALE / EXCHANGE / DONATION, optional `amount`, `deliveryMethod`, `deliveryAddress`, `exchangeBookId`); you cannot transact on your own book, and an exchange book offered must be your own |
+| PUT | `/{id}/status` | Change a transaction's status (`status` query param, a `TransactionStatus` value); the seller only |
 | DELETE | `/{id}` | Delete a transaction |
 
 ### Users — `/api/users`
