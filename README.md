@@ -13,6 +13,8 @@
 
 The listing enum values above (SELL / EXCHANGE / DONATE, NEW / USED_LIKE_NEW / USED_GOOD / USED_FAIR, LOCAL_PICKUP / SHIPPING) and the AVAILABLE default for new books were re-verified against `model/` and `BookService` 2026-12-04.
 
+The remaining six enums in `model/` were verified against the source 2026-12-06: `BookStatus` (AVAILABLE / PENDING / SOLD / EXCHANGED / DONATED; new books start AVAILABLE), `TransactionStatus` (PENDING / ACCEPTED / REJECTED / COMPLETED / CANCELLED), `TransactionType` (SALE / EXCHANGE / DONATION), `MessageStatus` (SENT / DELIVERED / READ), `NotificationType` (NEW_MESSAGE / TRANSACTION_UPDATE / BOOK_REQUEST / SYSTEM), `UserRole` (USER / ADMIN).
+
 ## Tech
 
 Java 11, Spring Boot 2.7.14, Spring Security (session-based, see `SessionConfig`), WebSocket, JPA/Hibernate, MySQL, Maven (via the `mvnw` wrapper — no Maven install needed; the wrapper downloads Maven 3.9.9 on first run), spring-boot-devtools (auto-restart while developing).
