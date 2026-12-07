@@ -85,7 +85,7 @@ authenticates later calls.
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/register` | Register a new user; optional ID-card and PAN document uploads (`idCardImage`, `panDocumentImage`) |
+| POST | `/register` | Register a new user (`username`, `email`, `password`, `fullName` all required; optional ID-card and PAN document uploads `idCardImage`, `panDocumentImage`) |
 | POST | `/login` | Log in, start a session |
 | POST | `/logout` | Log out, end the session |
 | GET | `/current-user` | The currently logged-in user |
@@ -105,7 +105,7 @@ authenticates later calls.
 | GET | `/user/{userId}` | Books listed by one user |
 | GET | `/my-books` | The logged-in user's own books |
 | GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, `direction=DESC` — ASC or DESC, paginated) |
-| POST | `/` | Create a listing (multipart form; optional `image` photo) |
+| POST | `/` | Create a listing (multipart form; required `title`, `author`, `categoryId`, `condition`, `listingType`; optional `price`, `description`, `image` photo) |
 | PUT | `/{id}` | Update a listing; the book owner only |
 | PUT | `/{id}/status` | Change a book's status (`status` query param, a `BookStatus` value); the book owner only |
 | DELETE | `/{id}` | Delete a listing; the book owner only |
@@ -116,7 +116,7 @@ authenticates later calls.
 |---|---|---|
 | GET | `/` | All categories |
 | GET | `/{id}` | One category by id |
-| POST | `/` | Create a category; ADMIN role only |
+| POST | `/` | Create a category (`name` required, `description` optional); ADMIN role only |
 | PUT | `/{id}` | Update a category; ADMIN role only |
 | DELETE | `/{id}` | Delete a category; ADMIN role only |
 
@@ -175,6 +175,21 @@ authenticates later calls.
 Access rules above verified against the controllers and services 2026-12-07: category writes and `GET /api/users` are ADMIN-only (`userService.isAdmin`, 403 otherwise); book update/delete are owner-only (`BookService`); transaction delete is seller-or-buyer only (`TransactionService`, and deleting a PENDING transaction returns its book to AVAILABLE); single-chat and chat-message reads are participant-only.
 
 ## Errors
+
+Failures return a JSON body with a single `error` field, e.g. `{"error": "Not authenticated"}`. There is no global `@ControllerAdvice`; each controller maps failures itself:
+
+| Status | When |
+|---|---|
+| 400 | Validation or service errors — most controllers catch `Exception` and return its message with 400 (e.g. transacting on your own book, editing a book you do not own) |
+| 401 | Not logged in (`Not authenticated`), or wrong credentials at login (`Invalid username or password`) |
+| 403 | Logged in but not allowed — non-admin on an ADMIN-only endpoint, non-owner on an owner-only endpoint, non-participant on a chat (`Unauthorized access`) |
+| 404 | Missing resource, via `ResourceNotFoundException` (book, category, user, chat, message, notification, transaction) |
+| 409 | Duplicate username or email on register (`UserAlreadyExistsException`); duplicate category name (`ResourceAlreadyExistsException`) |
+| 500 | File-storage failures (`FileStorageException` has no `@ResponseStatus`, so a failed upload surfaces as 500), and any other uncaught error |
+
+Verified against the controllers, the services, and `exception/` 2026-12-07.
+
+## Tests
 
 ```bash
 ./mvnw test
