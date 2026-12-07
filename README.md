@@ -106,9 +106,9 @@ authenticates later calls.
 | GET | `/my-books` | The logged-in user's own books |
 | GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, `direction=DESC` — ASC or DESC, paginated) |
 | POST | `/` | Create a listing (multipart form; optional `image` photo) |
-| PUT | `/{id}` | Update a listing |
+| PUT | `/{id}` | Update a listing; the book owner only |
 | PUT | `/{id}/status` | Change a book's status (`status` query param, a `BookStatus` value); the book owner only |
-| DELETE | `/{id}` | Delete a listing |
+| DELETE | `/{id}` | Delete a listing; the book owner only |
 
 ### Categories — `/api/categories`
 
@@ -116,24 +116,24 @@ authenticates later calls.
 |---|---|---|
 | GET | `/` | All categories |
 | GET | `/{id}` | One category by id |
-| POST | `/` | Create a category |
-| PUT | `/{id}` | Update a category |
-| DELETE | `/{id}` | Delete a category |
+| POST | `/` | Create a category; ADMIN role only |
+| PUT | `/{id}` | Update a category; ADMIN role only |
+| DELETE | `/{id}` | Delete a category; ADMIN role only |
 
 ### Chats — `/api/chats`
 
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/` | The logged-in user's chats |
-| GET | `/{id}` | One chat by id |
+| GET | `/{id}` | One chat by id; participants only |
 | POST | `/find-or-create` | Find the chat with another user (optional `bookId`) or create it |
-| DELETE | `/{id}` | Delete a chat |
+| DELETE | `/{id}` | Delete a chat; participants only |
 
 ### Messages — `/api/messages`
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/chat/{chatId}` | Messages in one chat |
+| GET | `/chat/{chatId}` | Messages in one chat; participants only |
 | POST | `/send` | Send a message (REST path; live chat also works over WebSocket, see above) |
 | PUT | `/{id}/read` | Mark a message read |
 | DELETE | `/{id}` | Delete a message |
@@ -160,19 +160,21 @@ authenticates later calls.
 | GET | `/my-purchases` | The logged-in user's purchases |
 | POST | `/` | Create a transaction (`bookId`, `type` SALE / EXCHANGE / DONATION, optional `amount`, `deliveryMethod`, `deliveryAddress`, `exchangeBookId`); you cannot transact on your own book, and an exchange book offered must be your own |
 | PUT | `/{id}/status` | Change a transaction's status (`status` query param, a `TransactionStatus` value); the seller only |
-| DELETE | `/{id}` | Delete a transaction |
+| DELETE | `/{id}` | Delete a transaction; the seller or buyer only |
 
 ### Users — `/api/users`
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/` | All users |
+| GET | `/` | All users; ADMIN role only |
 | GET | `/{id}` | One user by id |
-| PUT | `/{id}` | Update a user |
+| PUT | `/{id}` | Update a user; the user themselves or ADMIN |
 | PUT | `/{id}/role` | Change a user's role (ADMIN; also the first-admin bootstrap, see above) |
-| DELETE | `/{id}` | Delete a user |
+| DELETE | `/{id}` | Delete a user; the user themselves or ADMIN (deleting your own account ends the session) |
 
-## Tests
+Access rules above verified against the controllers and services 2026-12-07: category writes and `GET /api/users` are ADMIN-only (`userService.isAdmin`, 403 otherwise); book update/delete are owner-only (`BookService`); transaction delete is seller-or-buyer only (`TransactionService`, and deleting a PENDING transaction returns its book to AVAILABLE); single-chat and chat-message reads are participant-only.
+
+## Errors
 
 ```bash
 ./mvnw test
