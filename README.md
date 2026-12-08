@@ -86,7 +86,7 @@ authenticates later calls.
 | Method | Path | What it does |
 |---|---|---|
 | POST | `/register` | Register a new user (`username`, `email`, `password`, `fullName` all required; optional ID-card and PAN document uploads `idCardImage`, `panDocumentImage`) |
-| POST | `/login` | Log in, start a session |
+| POST | `/login` | Log in, start a session (`username`, `password`) |
 | POST | `/logout` | Log out, end the session |
 | GET | `/current-user` | The currently logged-in user |
 
@@ -94,7 +94,7 @@ authenticates later calls.
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/dashboard` | Admin dashboard statistics; ADMIN role only |
+| GET | `/dashboard` | Admin dashboard statistics; ADMIN role only — returns counts: `totalUsers`, `totalBooks`, `availableBooks`, `soldBooks`, `exchangedBooks`, `donatedBooks`, `booksForSale`, `booksForExchange`, `booksForDonation`, `totalTransactions`, `pendingTransactions`, `completedTransactions`, `saleTransactions`, `exchangeTransactions`, `donationTransactions` |
 
 ### Books — `/api/books`
 
@@ -126,7 +126,7 @@ authenticates later calls.
 |---|---|---|
 | GET | `/` | The logged-in user's chats |
 | GET | `/{id}` | One chat by id; participants only |
-| POST | `/find-or-create` | Find the chat with another user (optional `bookId`) or create it |
+| POST | `/find-or-create` | Find the chat with another user (`userId` required, optional `bookId`) or create it |
 | DELETE | `/{id}` | Delete a chat; participants only |
 
 ### Messages — `/api/messages`
@@ -134,7 +134,7 @@ authenticates later calls.
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/chat/{chatId}` | Messages in one chat; participants only |
-| POST | `/send` | Send a message (REST path; live chat also works over WebSocket, see above) |
+| POST | `/send` | Send a message (`receiverId`, `content` required, optional `bookId`; REST path; live chat also works over WebSocket, see above) |
 | PUT | `/{id}/read` | Mark a message read |
 | DELETE | `/{id}` | Delete a message |
 | GET | `/unread-count` | Unread message count for the logged-in user |
@@ -168,7 +168,7 @@ authenticates later calls.
 |---|---|---|
 | GET | `/` | All users; ADMIN role only |
 | GET | `/{id}` | One user by id |
-| PUT | `/{id}` | Update a user; the user themselves or ADMIN |
+| PUT | `/{id}` | Update a user — all fields optional (`username`, `email`, `fullName`, `password`, `idCardImage`, `panDocumentImage`); the user themselves or ADMIN |
 | PUT | `/{id}/role` | Change a user's role (ADMIN; also the first-admin bootstrap, see above) |
 | DELETE | `/{id}` | Delete a user; the user themselves or ADMIN (deleting your own account ends the session) |
 
