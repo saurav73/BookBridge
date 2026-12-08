@@ -102,11 +102,11 @@ authenticates later calls.
 |---|---|---|
 | GET | `/` | List books, paginated (`page=0`, `size=10`, `sort=createdAt`, `direction=DESC` — ASC or DESC) |
 | GET | `/{id}` | One book by id |
-| GET | `/user/{userId}` | Books listed by one user |
-| GET | `/my-books` | The logged-in user's own books |
-| GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, `direction=DESC` — ASC or DESC, paginated) |
+| GET | `/user/{userId}` | Books listed by one user, paginated (`page=0`, `size=10`) |
+| GET | `/my-books` | The logged-in user's own books, paginated (`page=0`, `size=10`) |
+| GET | `/search` | Search by keyword, category, condition, listing type and price range (`keyword`, `categoryId`, `condition`, `listingType`, `minPrice`, `maxPrice`, `page=0`, `size=10`, `sort=createdAt`, `direction=DESC` — ASC or DESC, paginated) |
 | POST | `/` | Create a listing (multipart form; required `title`, `author`, `categoryId`, `condition`, `listingType`; optional `price`, `description`, `image` photo) |
-| PUT | `/{id}` | Update a listing; the book owner only |
+| PUT | `/{id}` | Update a listing — all fields optional (partial update: `title`, `author`, `categoryId`, `condition`, `listingType`, `price`, `description`, `image`); the book owner only |
 | PUT | `/{id}/status` | Change a book's status (`status` query param, a `BookStatus` value); the book owner only |
 | DELETE | `/{id}` | Delete a listing; the book owner only |
 
