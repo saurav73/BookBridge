@@ -181,6 +181,11 @@ Access rules above verified against the controllers and services 2026-12-07: cat
 
 ## Errors
 
+On success, five creates return 201 (`POST /api/auth/register`,
+`POST /api/books/`, `POST /api/categories/`, `POST /api/messages/send`
+and `POST /api/transactions/`); every other successful endpoint
+returns 200.
+
 Failures return a JSON body with a single `error` field, e.g. `{"error": "Not authenticated"}`. There is no global `@ControllerAdvice`; each controller maps failures itself:
 
 | Status | When |
