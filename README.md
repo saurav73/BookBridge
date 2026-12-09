@@ -117,7 +117,7 @@ authenticates later calls.
 | GET | `/` | All categories |
 | GET | `/{id}` | One category by id |
 | POST | `/` | Create a category (`name` required, `description` optional); ADMIN role only |
-| PUT | `/{id}` | Update a category; ADMIN role only |
+| PUT | `/{id}` | Update a category — both fields optional (partial update: `name`, `description`); ADMIN role only |
 | DELETE | `/{id}` | Delete a category; ADMIN role only |
 
 ### Chats — `/api/chats`
@@ -169,7 +169,7 @@ authenticates later calls.
 | GET | `/` | All users; ADMIN role only |
 | GET | `/{id}` | One user by id |
 | PUT | `/{id}` | Update a user — all fields optional (`username`, `email`, `fullName`, `password`, `idCardImage`, `panDocumentImage`); the user themselves or ADMIN |
-| PUT | `/{id}/role` | Change a user's role (ADMIN; also the first-admin bootstrap, see above) |
+| PUT | `/{id}/role` | Change a user's role (`role` query param required, a `UserRole` value USER / ADMIN; ADMIN only; also the first-admin bootstrap, see above) |
 | DELETE | `/{id}` | Delete a user; the user themselves or ADMIN (deleting your own account ends the session) |
 
 Access rules above verified against the controllers and services 2026-12-07: category writes and `GET /api/users` are ADMIN-only (`userService.isAdmin`, 403 otherwise); book update/delete are owner-only (`BookService`); transaction delete is seller-or-buyer only (`TransactionService`, and deleting a PENDING transaction returns its book to AVAILABLE); single-chat and chat-message reads are participant-only.
