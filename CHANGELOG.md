@@ -2,6 +2,14 @@
 
 Dated record of shipped work.
 
+## 2026-12-09
+- README: corrected the Tech line — auth is Spring Session (`spring-session-core`, `SessionConfig`), not Spring Security, which is not a dependency in `pom.xml` at all; CORS in `WebConfig` is also now exact (GET, POST, PUT, DELETE and OPTIONS, all headers, credentials allowed, preflight cached 3600 seconds) instead of "all methods"
+- README: documented the last undocumented params — `PUT /api/categories/{id}` is a partial update (optional `name`, `description`) and `PUT /api/users/{id}/role` takes a required `role` query param (a `UserRole` value) — read from `CategoryController` and `UserController`
+- README: documented the paginated book-list envelope — `GET /api/books/`, `/user/{userId}`, `/my-books` and `/search` return `books` plus `currentPage`, `totalItems` and `totalPages`, not a bare array — read from `BookController`
+- README: documented success status codes — five creates return 201 (`POST /api/auth/register`, `POST /api/books/`, `POST /api/categories/`, `POST /api/messages/send`, `POST /api/transactions/`), every other successful endpoint returns 200 — counted from `HttpStatus.CREATED` across the controllers
+- Re-verified: counts and mappings show no drift — the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers, 50 Java files (49 main + the single context-load test), 16 model classes (7 entities + 9 enums, values unchanged), 7 repositories, 7 services, 3 config classes, 4 exceptions, all 17 `application.properties` keys with the values shown, Java 11 / Spring Boot 2.7.14 in `pom.xml`, and `mvnw` mode 100755 all still match the README
+- No repo-relevant work shipped since 2026-12-08 — only maintenance commits; no user-facing change
+
 ## 2026-12-08
 - README: documented the pagination the API reference left out — `GET /api/books/user/{userId}` and `GET /api/books/my-books` are paginated (`page=0`, `size=10`), and `GET /api/books/search` also takes `page`, `size` and `sort` (defaults `0` / `10` / `createdAt`) alongside the filters and `direction` it already listed — all read from `BookController`
 - README: documented the remaining endpoint params — `POST /api/auth/login` takes `username` and `password`; `GET /api/admin/dashboard` returns 15 count keys (`totalUsers`, `totalBooks`, `availableBooks`, `soldBooks`, `exchangedBooks`, `donatedBooks`, `booksForSale`, `booksForExchange`, `booksForDonation`, `totalTransactions`, `pendingTransactions`, `completedTransactions`, `saleTransactions`, `exchangeTransactions`, `donationTransactions`); `POST /api/chats/find-or-create` takes required `userId` plus optional `bookId`; `POST /api/messages/send` takes `receiverId` and `content` plus optional `bookId` — all read from `AuthController`, `AdminController`, `ChatController` and `MessageController`
