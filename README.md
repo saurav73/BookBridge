@@ -17,7 +17,7 @@ The remaining six enums in `model/` were verified against the source 2026-12-06:
 
 ## Tech
 
-Java 11, Spring Boot 2.7.14, Spring Security (session-based, see `SessionConfig`), WebSocket, JPA/Hibernate, MySQL, Maven (via the `mvnw` wrapper — no Maven install needed; the wrapper downloads Maven 3.9.9 on first run), spring-boot-devtools (auto-restart while developing).
+Java 11, Spring Boot 2.7.14, Spring Session (session-based auth, see `SessionConfig`; there is no Spring Security dependency in `pom.xml`), WebSocket, JPA/Hibernate, MySQL, Maven (via the `mvnw` wrapper — no Maven install needed; the wrapper downloads Maven 3.9.9 on first run), spring-boot-devtools (auto-restart while developing).
 
 ## Setup
 
@@ -49,7 +49,7 @@ table below), then run:
 
 All 17 keys above verified against `src/main/resources/application.properties` 2026-12-04 — every key is present with the value shown.
 
-Sessions use a `BOOK_BRIDGE_SESSION` cookie (max age `86400`, path `/`), backed by the in-memory `MapSessionRepository` in `SessionConfig`. `WebConfig` also allows CORS from `http://localhost:3000` and `http://localhost:8080` (all methods, credentials allowed).
+Sessions use a `BOOK_BRIDGE_SESSION` cookie (max age `86400`, path `/`), backed by the in-memory `MapSessionRepository` in `SessionConfig`. `WebConfig` also allows CORS from `http://localhost:3000` and `http://localhost:8080` (methods GET, POST, PUT, DELETE and OPTIONS, all headers, credentials allowed, preflight cached 3600 seconds).
 
 **First admin:** registration always creates a `USER` and there is no seed
 admin, so promote the first admin directly in MySQL
