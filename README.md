@@ -110,6 +110,11 @@ authenticates later calls.
 | PUT | `/{id}/status` | Change a book's status (`status` query param, a `BookStatus` value); the book owner only |
 | DELETE | `/{id}` | Delete a listing; the book owner only |
 
+The four paginated book lists (`GET /api/books/`, `/user/{userId}`,
+`/my-books` and `/search`) return an envelope, not a bare array:
+`books` (the page of listings) plus `currentPage`, `totalItems` and
+`totalPages`.
+
 ### Categories — `/api/categories`
 
 | Method | Path | What it does |
