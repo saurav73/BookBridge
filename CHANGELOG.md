@@ -2,6 +2,13 @@
 
 Dated record of shipped work.
 
+## 2026-12-10
+- README: documented the ten public endpoints that do not check the session (register, login, logout, the four public book reads, both category reads, and `GET /api/users/{id}`) — read from the controllers
+- README: documented book and category response shapes — book objects carry the flat listing fields plus nested `owner` (`id`, `username`) and, only when set, nested `category` (`id`, `name`); category objects carry only `id`, `name`, `description`, with a `message` added on create/update — read from `BookController` and `CategoryController`
+- README: documented auth and user response fields — register omits `role`, login adds it, current-user drops the `message`, logout returns only a `message`; the admin user list includes `lastLogin`, `GET /api/users/{id}` drops it, and update/role-change return their smaller field sets — read from `AuthController` and `UserController`
+- Re-verified: the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files, all 17 `application.properties` keys are present, `pom.xml` still pins Java 11 and Spring Boot 2.7.14, and `mvnw` is still mode 100755 in git
+- No repo-relevant work shipped since 2026-12-09 — only maintenance commits; no user-facing change
+
 ## 2026-12-09
 - README: corrected the Tech line — auth is Spring Session (`spring-session-core`, `SessionConfig`), not Spring Security, which is not a dependency in `pom.xml` at all; CORS in `WebConfig` is also now exact (GET, POST, PUT, DELETE and OPTIONS, all headers, credentials allowed, preflight cached 3600 seconds) instead of "all methods"
 - README: documented the last undocumented params — `PUT /api/categories/{id}` is a partial update (optional `name`, `description`) and `PUT /api/users/{id}/role` takes a required `role` query param (a `UserRole` value) — read from `CategoryController` and `UserController`
