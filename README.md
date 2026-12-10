@@ -98,6 +98,10 @@ session (or the ADMIN role, where noted below).
 | POST | `/logout` | Log out, end the session |
 | GET | `/current-user` | The currently logged-in user |
 
+Register returns `id`, `username`, `email`, `fullName` and a `message`
+(no `role`); login returns the same fields plus `role`; current-user
+returns them without the `message`; logout returns only a `message`.
+
 ### Admin — `/api/admin`
 
 | Method | Path | What it does |
@@ -192,6 +196,12 @@ update responses add a `message` field.
 | PUT | `/{id}` | Update a user — all fields optional (`username`, `email`, `fullName`, `password`, `idCardImage`, `panDocumentImage`); the user themselves or ADMIN |
 | PUT | `/{id}/role` | Change a user's role (`role` query param required, a `UserRole` value USER / ADMIN; ADMIN only; also the first-admin bootstrap, see above) |
 | DELETE | `/{id}` | Delete a user; the user themselves or ADMIN (deleting your own account ends the session) |
+
+User objects differ by endpoint: the admin list carries `id`,
+`username`, `email`, `fullName`, `role`, `createdAt` and `lastLogin`;
+`GET /{id}` drops `lastLogin`; update returns `id`, `username`,
+`email`, `fullName` and a `message`; role change returns `id`,
+`username`, `role` and a `message`.
 
 Access rules above verified against the controllers and services 2026-12-07: category writes and `GET /api/users` are ADMIN-only (`userService.isAdmin`, 403 otherwise); book update/delete are owner-only (`BookService`); transaction delete is seller-or-buyer only (`TransactionService`, and deleting a PENDING transaction returns its book to AVAILABLE); single-chat and chat-message reads are participant-only.
 
