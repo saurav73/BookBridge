@@ -123,6 +123,11 @@ The four paginated book lists (`GET /api/books/`, `/user/{userId}`,
 `books` (the page of listings) plus `currentPage`, `totalItems` and
 `totalPages`.
 
+Each book object carries `id`, `title`, `author`, `condition`,
+`listingType`, `price`, `description`, `imagePath`, `status`,
+`createdAt` and `updatedAt`, plus a nested `owner` (`id`, `username`)
+and, only when the book has one, a nested `category` (`id`, `name`).
+
 ### Categories — `/api/categories`
 
 | Method | Path | What it does |
@@ -132,6 +137,9 @@ The four paginated book lists (`GET /api/books/`, `/user/{userId}`,
 | POST | `/` | Create a category (`name` required, `description` optional); ADMIN role only |
 | PUT | `/{id}` | Update a category — both fields optional (partial update: `name`, `description`); ADMIN role only |
 | DELETE | `/{id}` | Delete a category; ADMIN role only |
+
+Category objects carry only `id`, `name` and `description`; create and
+update responses add a `message` field.
 
 ### Chats — `/api/chats`
 
