@@ -81,6 +81,14 @@ Base URL is `http://localhost:8080` (see `server.port`). Auth is
 session-based: log in once and the `BOOK_BRIDGE_SESSION` cookie
 authenticates later calls.
 
+Ten endpoints do not check the session at all and work logged out:
+`POST /api/auth/register`, `POST /api/auth/login`,
+`POST /api/auth/logout`, `GET /api/books/`, `GET /api/books/{id}`,
+`GET /api/books/user/{userId}`, `GET /api/books/search`,
+`GET /api/categories/`, `GET /api/categories/{id}` and
+`GET /api/users/{id}`. Every other endpoint requires a logged-in
+session (or the ADMIN role, where noted below).
+
 ### Auth — `/api/auth`
 
 | Method | Path | What it does |
