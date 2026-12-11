@@ -209,6 +209,12 @@ recipient-only.
 | PUT | `/{id}/status` | Change a transaction's status (`status` query param, a `TransactionStatus` value); the seller only |
 | DELETE | `/{id}` | Delete a transaction; the seller or buyer only |
 
+Every transaction response carries `id`, a nested `book` (`id`, `title`,
+`author`, `imagePath`), nested `seller` and `buyer` (`id`, `username`),
+`type`, `status`, `amount`, `createdAt`, `completedAt`, `deliveryMethod`
+and `deliveryAddress`, plus a nested `exchangeBook` (same book shape)
+only when one is named. Delete returns only a `message`.
+
 ### Users — `/api/users`
 
 | Method | Path | What it does |
