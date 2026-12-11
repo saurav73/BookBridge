@@ -170,6 +170,15 @@ returns only a `message`.
 | DELETE | `/{id}` | Delete a message |
 | GET | `/unread-count` | Unread message count for the logged-in user |
 
+Each message carries `id`, nested `sender` and `receiver` (`id`,
+`username`), `content`, `sentAt`, `readAt` and `status`, plus `chatId`
+when the message belongs to a chat and a nested `relatedBook` (`id`,
+`title`) only when one is set. `GET /unread-count` returns
+`{"unreadCount": <n>}`; delete returns only a `message`. Reading a chat's
+messages (`GET /chat/{chatId}`) marks them all read for the logged-in
+user as a side effect; mark-read is receiver-only and delete is
+sender-only.
+
 ### Notifications — `/api/notifications`
 
 | Method | Path | What it does |
