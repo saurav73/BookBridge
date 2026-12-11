@@ -190,6 +190,13 @@ sender-only.
 | PUT | `/mark-all-read` | Mark all notifications read |
 | DELETE | `/{id}` | Delete a notification |
 
+Notification objects carry `id`, `message`, `type`, `link`, `read`,
+`createdAt` and `readAt`; the `/unread` list drops `read` and `readAt`.
+`GET /unread-count` returns `{"unreadCount": <n>}`; mark-all-read returns
+a `message` ("All notifications marked as read") and delete returns a
+`message` ("Notification deleted successfully"). Mark-read and delete are
+recipient-only.
+
 ### Transactions — `/api/transactions`
 
 | Method | Path | What it does |
