@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-11
+- README: documented the chat, message, notification and transaction response shapes, the last four undocumented in the API reference — chats carry `id`, nested `otherUser` (`id`, `username`), `createdAt`, `lastMessageAt` and, only when set, nested `relatedBook` (`id`, `title`); messages carry `id`, nested `sender`/`receiver` (`id`, `username`), `content`, `sentAt`, `readAt`, `status`, plus `chatId` and, only when set, nested `relatedBook`; notifications carry `id`, `message`, `type`, `link`, `read`, `createdAt`, `readAt`, except the `/unread` list which drops `read` and `readAt`; transactions carry `id`, nested `book` (`id`, `title`, `author`, `imagePath`), nested `seller`/`buyer` (`id`, `username`), `type`, `status`, `amount`, `createdAt`, `completedAt`, `deliveryMethod`, `deliveryAddress` and, only when named, nested `exchangeBook` — all read from `ChatController`, `MessageController`, `NotificationController` and `TransactionController`
+- README: documented the message read side effect and scopes the API reference left out — `GET /api/messages/chat/{chatId}` marks all messages read for the logged-in user, mark-read is receiver-only, delete is sender-only; notification mark-read and delete are recipient-only — read from `MessageController` and `NotificationController`
+- Re-verified: the 46 endpoint mappings (22 GET, 8 POST, 9 PUT, 7 DELETE) across the 9 controllers are unchanged, the repo still holds 50 Java files, all 17 `application.properties` keys are present, `pom.xml` still pins Java 11 and Spring Boot 2.7.14, and `mvnw` is still mode 100755 in git
+- No repo-relevant work shipped since 2026-12-10 — only maintenance commits; no user-facing change
+
 ## 2026-12-10
 - README: documented the ten public endpoints that do not check the session (register, login, logout, the four public book reads, both category reads, and `GET /api/users/{id}`) — read from the controllers
 - README: documented book and category response shapes — book objects carry the flat listing fields plus nested `owner` (`id`, `username`) and, only when set, nested `category` (`id`, `name`); category objects carry only `id`, `name`, `description`, with a `message` added on create/update — read from `BookController` and `CategoryController`
