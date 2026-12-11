@@ -154,6 +154,12 @@ update responses add a `message` field.
 | POST | `/find-or-create` | Find the chat with another user (`userId` required, optional `bookId`) or create it |
 | DELETE | `/{id}` | Delete a chat; participants only |
 
+Chat objects carry `id`, a nested `otherUser` (`id`, `username` — the other
+participant, relative to the logged-in user), `createdAt` and
+`lastMessageAt`, plus a nested `relatedBook` (`id`, `title`) only when the
+chat is about a book. `POST /find-or-create` returns the same shape; delete
+returns only a `message`.
+
 ### Messages — `/api/messages`
 
 | Method | Path | What it does |
