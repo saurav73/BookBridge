@@ -215,6 +215,16 @@ Every transaction response carries `id`, a nested `book` (`id`, `title`,
 and `deliveryAddress`, plus a nested `exchangeBook` (same book shape)
 only when one is named. Delete returns only a `message`.
 
+Transaction lifecycle (`TransactionService`): a new transaction starts
+`PENDING` and immediately moves its book to `PENDING` too. From `PENDING`
+the seller may move it to `ACCEPTED`, `REJECTED` or `CANCELLED`; from
+`ACCEPTED` only to `COMPLETED` or `CANCELLED`; `REJECTED`, `CANCELLED`
+and `COMPLETED` are terminal — any other transition is rejected as
+invalid. The book follows: `ACCEPTED` keeps it `PENDING`,
+`REJECTED`/`CANCELLED` return it to `AVAILABLE`, and `COMPLETED` sets it
+`SOLD`, `EXCHANGED` or `DONATED` by transaction type and stamps
+`completedAt`.
+
 ### Users — `/api/users`
 
 | Method | Path | What it does |
