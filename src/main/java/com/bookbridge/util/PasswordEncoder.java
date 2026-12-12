@@ -8,7 +8,8 @@ import java.util.Base64;
 import org.springframework.stereotype.Component;
 
 /**
- * BCrypt password hashing wrapper used by the auth flow.
+ * Salted SHA-256 password hashing wrapper used by the auth flow (not BCrypt:
+ * a random 16-byte salt is prepended to the digest and the pair is Base64-encoded).
  */
 @Component
 public class PasswordEncoder {
