@@ -197,6 +197,15 @@ a `message` ("All notifications marked as read") and delete returns a
 `message` ("Notification deleted successfully"). Mark-read and delete are
 recipient-only.
 
+What creates notifications: sending a message creates a `NEW_MESSAGE`
+notification for the receiver (link `/chats/{chatId}`); creating a
+transaction creates a `TRANSACTION_UPDATE` for the seller and every
+status change creates one for the buyer (link
+`/transactions/{transactionId}`). The other two `NotificationType`
+values are not produced by any flow today: `BOOK_REQUEST` is never
+created anywhere, and `SYSTEM` is only set by
+`NotificationService.createSystemNotification`, which has no caller.
+
 ### Transactions — `/api/transactions`
 
 | Method | Path | What it does |
