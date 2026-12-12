@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-12
+- `PasswordEncoder`: fixed the class doc — it claimed BCrypt, but the implementation is salted SHA-256 (random 16-byte salt prepended to the digest, Base64-encoded); comment only, no behavior change
+- README: documented the transaction lifecycle from `TransactionService` — new transactions start `PENDING` and move the book to `PENDING`; allowed transitions are `PENDING` to `ACCEPTED`/`REJECTED`/`CANCELLED` and `ACCEPTED` to `COMPLETED`/`CANCELLED`, the rest terminal; the book returns to `AVAILABLE` on reject/cancel and becomes `SOLD`/`EXCHANGED`/`DONATED` on completion, which also stamps `completedAt`
+- README: documented what creates notifications — `NEW_MESSAGE` for the receiver on message send (link `/chats/{chatId}`), `TRANSACTION_UPDATE` for the seller on transaction create and for the buyer on every status change (link `/transactions/{transactionId}`); `BOOK_REQUEST` is never created and `SYSTEM` only via the uncalled `createSystemNotification` helper
+- No repo-relevant work shipped since 2026-12-11 — only maintenance commits; no user-facing change
+
 ## 2026-12-11
 - README: documented the chat, message, notification and transaction response shapes, the last four undocumented in the API reference — chats carry `id`, nested `otherUser` (`id`, `username`), `createdAt`, `lastMessageAt` and, only when set, nested `relatedBook` (`id`, `title`); messages carry `id`, nested `sender`/`receiver` (`id`, `username`), `content`, `sentAt`, `readAt`, `status`, plus `chatId` and, only when set, nested `relatedBook`; notifications carry `id`, `message`, `type`, `link`, `read`, `createdAt`, `readAt`, except the `/unread` list which drops `read` and `readAt`; transactions carry `id`, nested `book` (`id`, `title`, `author`, `imagePath`), nested `seller`/`buyer` (`id`, `username`), `type`, `status`, `amount`, `createdAt`, `completedAt`, `deliveryMethod`, `deliveryAddress` and, only when named, nested `exchangeBook` — all read from `ChatController`, `MessageController`, `NotificationController` and `TransactionController`
 - README: documented the message read side effect and scopes the API reference left out — `GET /api/messages/chat/{chatId}` marks all messages read for the logged-in user, mark-read is receiver-only, delete is sender-only; notification mark-read and delete are recipient-only — read from `MessageController` and `NotificationController`
