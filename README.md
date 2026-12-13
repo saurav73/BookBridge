@@ -89,6 +89,12 @@ Ten endpoints do not check the session at all and work logged out:
 `GET /api/users/{id}`. Every other endpoint requires a logged-in
 session (or the ADMIN role, where noted below).
 
+List ordering is fixed in the repositories, not client-selectable
+(outside the paginated book lists): chats come back most recently
+active first (`lastMessageAt` descending), a chat's messages oldest
+first (`sentAt` ascending), and notifications — both the full and
+unread lists — newest first (`createdAt` descending).
+
 ### Auth — `/api/auth`
 
 | Method | Path | What it does |
