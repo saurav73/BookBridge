@@ -127,6 +127,13 @@ The four paginated book lists (`GET /api/books/`, `/user/{userId}`,
 `books` (the page of listings) plus `currentPage`, `totalItems` and
 `totalPages`.
 
+Search semantics (`BookRepository.advancedSearch`): `keyword` defaults
+to empty and matches as a case-insensitive substring of `title` or
+`author`; only `AVAILABLE` books are returned, whatever filters are
+given. `minPrice` / `maxPrice` are inclusive bounds, and a
+`categoryId` that does not exist is silently ignored (the category
+filter is dropped rather than returning an error or an empty page).
+
 Each book object carries `id`, `title`, `author`, `condition`,
 `listingType`, `price`, `description`, `imagePath`, `status`,
 `createdAt` and `updatedAt`, plus a nested `owner` (`id`, `username`)
