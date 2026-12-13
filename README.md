@@ -56,6 +56,16 @@ admin, so promote the first admin directly in MySQL
 (`UPDATE users SET role='ADMIN' WHERE username='<name>';`). After that, an
 admin can change roles via `PUT /api/users/{id}/role?role=ADMIN`.
 
+**Upload storage:** `FileStorageService` stores each upload under a
+subdirectory of `file.upload-dir` — `book_images/` for book photos,
+`id_cards/` and `pan_documents/` for the registration documents —
+under a generated UUID filename that keeps the original extension; no
+file-type validation is applied beyond the multipart size caps above.
+Replacing a book photo or a user document deletes the old file, and
+deleting a book or user deletes its stored files. Note the whole
+upload tree is served at `/uploads/**` by `WebConfig`, documents
+included, so anyone who knows a stored path can fetch it.
+
 ## Real-time chat over WebSocket
 
 Live chat uses STOMP over SockJS. Connect to `/ws`, then:
