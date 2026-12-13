@@ -2,6 +2,13 @@
 
 Dated record of shipped work.
 
+## 2026-12-13
+- README: documented the message status lifecycle — messages start `SENT` and become `READ` (with `readAt` stamped) on mark-read or the chat-read sweep; the `DELIVERED` enum value is defined but no code path ever sets it
+- README: documented book search semantics from `BookRepository.advancedSearch` — `keyword` defaults to empty and matches a case-insensitive substring of title or author, only `AVAILABLE` books are returned, price bounds are inclusive, and a non-existent `categoryId` is silently ignored
+- README: documented fixed list ordering — chats by `lastMessageAt` descending, a chat's messages by `sentAt` ascending, notifications (full and unread) by `createdAt` descending
+- README: documented upload storage — `book_images/`, `id_cards/` and `pan_documents/` subdirectories under `file.upload-dir`, UUID filenames keeping the original extension, no file-type validation, old files deleted on replace and on book/user delete, and the whole tree (documents included) served at `/uploads/**`
+- No repo-relevant work shipped since 2026-12-12 — only maintenance commits; no user-facing change
+
 ## 2026-12-12
 - `PasswordEncoder`: fixed the class doc — it claimed BCrypt, but the implementation is salted SHA-256 (random 16-byte salt prepended to the digest, Base64-encoded); comment only, no behavior change
 - README: documented the transaction lifecycle from `TransactionService` — new transactions start `PENDING` and move the book to `PENDING`; allowed transitions are `PENDING` to `ACCEPTED`/`REJECTED`/`CANCELLED` and `ACCEPTED` to `COMPLETED`/`CANCELLED`, the rest terminal; the book returns to `AVAILABLE` on reject/cancel and becomes `SOLD`/`EXCHANGED`/`DONATED` on completion, which also stamps `completedAt`
