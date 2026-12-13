@@ -179,6 +179,12 @@ messages (`GET /chat/{chatId}`) marks them all read for the logged-in
 user as a side effect; mark-read is receiver-only and delete is
 sender-only.
 
+Message status lifecycle (`MessageService`): a sent message starts
+`SENT`, and marking it read (singly or via the chat-read sweep) sets
+`READ` and stamps `readAt`. The third `MessageStatus` value,
+`DELIVERED`, is defined in the enum but no code path ever sets it, so
+clients only ever observe `SENT` or `READ` today.
+
 ### Notifications — `/api/notifications`
 
 | Method | Path | What it does |
