@@ -1,5 +1,6 @@
 package com.bookbridge.util;
 
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -33,7 +34,7 @@ public class PasswordEncoder {
             // Hash the password with the salt
             MessageDigest md = MessageDigest.getInstance(ALGORITHM);
             md.update(salt);
-            byte[] hashedPassword = md.digest(password.getBytes());
+            byte[] hashedPassword = md.digest(password.getBytes(StandardCharsets.UTF_8));
             
             // Combine salt and hashed password
             byte[] combined = new byte[salt.length + hashedPassword.length];
@@ -66,24 +67,15 @@ public class PasswordEncoder {
             // Hash the raw password with the extracted salt
             MessageDigest md = MessageDigest.getInstance(ALGORITHM);
             md.update(salt);
-            byte[] hashedPassword = md.digest(rawPassword.getBytes());
+            byte[] hashedPassword = md.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
             
             // Compare the hashed passwords
             byte[] storedHash = new byte[combined.length - SALT_LENGTH];
             System.arraycopy(combined, SALT_LENGTH, storedHash, 0, storedHash.length);
             
-            // Compare the hashes
-            if (storedHash.length != hashedPassword.length) {
-                return false;
-            }
-            
-            for (int i = 0; i < storedHash.length; i++) {
-                if (storedHash[i] != hashedPassword[i]) {
-                    return false;
-                }
-            }
-            
-            return true;
+            // Constant-time comparison: an early-exit byte loop leaks how
+            // many leading bytes matched through response timing.
+            return MessageDigest.isEqual(storedHash, hashedPassword);
         } catch (Exception e) {
             return false;
         }
