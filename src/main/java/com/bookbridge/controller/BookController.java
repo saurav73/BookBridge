@@ -61,7 +61,7 @@ public class BookController {
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
         Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
+        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sort));
         
         Page<Book> books = bookService.getAllBooks(pageable);
         
@@ -102,7 +102,7 @@ public class BookController {
         
         try {
             User owner = userService.getUserById(userId);
-            Pageable pageable = PageRequest.of(page, size);
+            Pageable pageable = PageRequest.of(clampPage(page), clampSize(size));
             Page<Book> books = bookService.getBooksByOwner(owner, pageable);
             
             Map<String, Object> response = new HashMap<>();
@@ -138,7 +138,7 @@ public class BookController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size));
         Page<Book> books = bookService.getBooksByOwner(currentUser, pageable);
         
         Map<String, Object> response = new HashMap<>();
@@ -169,7 +169,7 @@ public class BookController {
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
         Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
+        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sort));
         
         Page<Book> books = bookService.advancedSearch(
                 keyword,
@@ -349,6 +349,30 @@ public class BookController {
         }
     }
     
+    /**
+     * Clamps a requested page index to a valid value. PageRequest.of throws
+     * IllegalArgumentException for a negative page, which surfaced as a 500
+     * (or a misleading 404 on the by-user list) instead of a first page.
+     *
+     * @param page the requested page index
+     * @return the page index, at least 0
+     */
+    private int clampPage(int page) {
+        return Math.max(page, 0);
+    }
+
+    /**
+     * Clamps a requested page size to 1-100. PageRequest.of throws for a
+     * size below 1, and an unbounded size lets one request pull the whole
+     * catalog in a single response.
+     *
+     * @param size the requested page size
+     * @return the page size, between 1 and 100
+     */
+    private int clampSize(int size) {
+        return Math.min(Math.max(size, 1), 100);
+    }
+
     /**
      * Converts a book to its API response shape: flat fields plus nested
      * category (id and name, only when set) and owner (id and username) maps.
