@@ -189,6 +189,13 @@ public class BookService {
      */
     @Transactional
     public Book createBook(Book book, MultipartFile image, User owner) {
+        // Required request params can still arrive blank ("title="), and a
+        // negative or NaN price would poison search price bounds; reject
+        // both here so the controller returns 400 instead of saving them.
+        book.setTitle(requireNonBlank(book.getTitle(), "Title"));
+        book.setAuthor(requireNonBlank(book.getAuthor(), "Author"));
+        requireValidPrice(book.getPrice());
+
         book.setOwner(owner);
         book.setCreatedAt(LocalDateTime.now());
         book.setUpdatedAt(LocalDateTime.now());
@@ -224,11 +231,11 @@ public class BookService {
         }
         
         if (bookDetails.getTitle() != null) {
-            book.setTitle(bookDetails.getTitle());
+            book.setTitle(requireNonBlank(bookDetails.getTitle(), "Title"));
         }
-        
+
         if (bookDetails.getAuthor() != null) {
-            book.setAuthor(bookDetails.getAuthor());
+            book.setAuthor(requireNonBlank(bookDetails.getAuthor(), "Author"));
         }
         
         if (bookDetails.getCategory() != null) {
@@ -244,6 +251,7 @@ public class BookService {
         }
         
         if (bookDetails.getPrice() != null) {
+            requireValidPrice(bookDetails.getPrice());
             book.setPrice(bookDetails.getPrice());
         }
         
@@ -305,5 +313,33 @@ public class BookService {
         book.setStatus(status);
         book.setUpdatedAt(LocalDateTime.now());
         return bookRepository.save(book);
+    }
+
+    /**
+     * Returns the trimmed value, rejecting null or blank input.
+     *
+     * @param value the value to check
+     * @param field the field name used in the error message
+     * @return the trimmed value
+     * @throws IllegalArgumentException if the value is null or blank
+     */
+    private String requireNonBlank(String value, String field) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(field + " must not be blank");
+        }
+        return value.trim();
+    }
+
+    /**
+     * Rejects a negative, NaN or infinite price; null (no price, e.g. a
+     * donation listing) is allowed.
+     *
+     * @param price the price to check, may be null
+     * @throws IllegalArgumentException if the price is not a usable amount
+     */
+    private void requireValidPrice(Double price) {
+        if (price != null && (price < 0 || price.isNaN() || price.isInfinite())) {
+            throw new IllegalArgumentException("Price must not be negative");
+        }
     }
 }
