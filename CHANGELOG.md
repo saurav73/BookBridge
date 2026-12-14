@@ -2,6 +2,13 @@
 
 Dated record of shipped work.
 
+## 2026-12-14
+- `FileStorageService`: block path traversal — `storeFile`/`deleteFile`/`getFilePath` now resolve through a containment check so a path with `../` segments cannot read or delete outside the upload root; only plain alphanumeric extensions (1-10 chars) are kept from the original filename, and `deleteFile` is a no-op for null/empty paths
+- `PasswordEncoder`: hash passwords as UTF-8 instead of the platform default charset (a non-ASCII password could otherwise fail to verify on a machine with a different default; ASCII passwords hash identically) and compare hashes with constant-time `MessageDigest.isEqual` instead of an early-exit byte loop
+- `BookController`: clamp pagination on all four paginated endpoints — page to at least 0, size to 1-100 — instead of letting `PageRequest.of` throw (a 500 on list/my-books/search, a misleading 404 on the by-user list) or returning the whole catalog in one response
+- `BookService`: reject blank title/author (trimming both) and negative/NaN/infinite prices on create and partial update, returning 400 via the controller's existing error handling; null price stays allowed for donation listings
+- No repo-relevant work shipped since 2026-12-13 — only maintenance commits
+
 ## 2026-12-13
 - README: documented the message status lifecycle — messages start `SENT` and become `READ` (with `readAt` stamped) on mark-read or the chat-read sweep; the `DELIVERED` enum value is defined but no code path ever sets it
 - README: documented book search semantics from `BookRepository.advancedSearch` — `keyword` defaults to empty and matches a case-insensitive substring of title or author, only `AVAILABLE` books are returned, price bounds are inclusive, and a non-existent `categoryId` is silently ignored
