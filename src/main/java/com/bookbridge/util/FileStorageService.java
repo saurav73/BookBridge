@@ -51,18 +51,25 @@ public class FileStorageService {
      */
     public String storeFile(MultipartFile file, String subDirectory) {
         try {
-            // Create subdirectory if it doesn't exist
-            Path subDirectoryPath = this.fileStorageLocation.resolve(subDirectory);
+            // Create subdirectory if it doesn't exist; it must stay under the
+            // upload root (a "../" segment must not escape it)
+            Path subDirectoryPath = resolveInsideUploadRoot(subDirectory);
             if (!Files.exists(subDirectoryPath)) {
                 Files.createDirectories(subDirectoryPath);
             }
-            
-            // Generate a unique file name
+
+            // Generate a unique file name. Keep only a plain alphanumeric
+            // extension: the raw suffix of a crafted name such as
+            // "photo./../../evil" would otherwise carry path separators
+            // into the stored file name.
             String originalFileName = file.getOriginalFilename();
             String fileExtension = "";
-            
+
             if (originalFileName != null && originalFileName.contains(".")) {
-                fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
+                String suffix = originalFileName.substring(originalFileName.lastIndexOf(".") + 1);
+                if (suffix.matches("[A-Za-z0-9]{1,10}")) {
+                    fileExtension = "." + suffix;
+                }
             }
             
             String fileName = UUID.randomUUID().toString() + fileExtension;
@@ -87,9 +94,11 @@ public class FileStorageService {
      * @throws FileStorageException if the file cannot be deleted
      */
     public void deleteFile(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return;
+        }
         try {
-            Path targetLocation = this.fileStorageLocation.resolve(filePath);
-            Files.deleteIfExists(targetLocation);
+            Files.deleteIfExists(resolveInsideUploadRoot(filePath));
         } catch (IOException ex) {
             throw new FileStorageException("Could not delete file. Please try again!", ex);
         }
@@ -102,6 +111,23 @@ public class FileStorageService {
      * @return the absolute path of the stored file
      */
     public Path getFilePath(String filePath) {
-        return this.fileStorageLocation.resolve(filePath);
+        return resolveInsideUploadRoot(filePath);
+    }
+
+    /**
+     * Resolves a path relative to the upload root, rejecting anything that
+     * would escape it (for example a stored path containing "../" segments,
+     * which deleteFile would otherwise happily delete outside the root).
+     *
+     * @param relativePath the path relative to the upload root
+     * @return the normalized absolute path inside the upload root
+     * @throws FileStorageException if the path escapes the upload root
+     */
+    private Path resolveInsideUploadRoot(String relativePath) {
+        Path resolved = this.fileStorageLocation.resolve(relativePath).normalize();
+        if (!resolved.startsWith(this.fileStorageLocation)) {
+            throw new FileStorageException("Invalid file path: " + relativePath);
+        }
+        return resolved;
     }
 }
