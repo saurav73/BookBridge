@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-15
+- `CategoryService`: reject blank category names — create and rename now require a non-blank name and store it trimmed, so the duplicate check no longer compares untrimmed values (` Fiction ` vs `Fiction`); the controller already maps the error to 400
+- `MessageService`: reject null/blank message content before creating a chat or notifying the receiver, trimming stored content; the REST endpoint maps the error to 400 and the WebSocket handler catches it
+- `TransactionService`: validate on create — missing book/buyer/seller/type and negative/NaN/infinite amounts now throw `IllegalArgumentException` (400 via the controller) instead of an NPE 500 or a stored bad amount; null amount stays allowed for exchange/donation
+- No repo-relevant work shipped since 2026-12-14 — only maintenance commits
+
 ## 2026-12-14
 - `FileStorageService`: block path traversal — `storeFile`/`deleteFile`/`getFilePath` now resolve through a containment check so a path with `../` segments cannot read or delete outside the upload root; only plain alphanumeric extensions (1-10 chars) are kept from the original filename, and `deleteFile` is a no-op for null/empty paths
 - `PasswordEncoder`: hash passwords as UTF-8 instead of the platform default charset (a non-ASCII password could otherwise fail to verify on a machine with a different default; ASCII passwords hash identically) and compare hashes with constant-time `MessageDigest.isEqual` instead of an early-exit byte loop
