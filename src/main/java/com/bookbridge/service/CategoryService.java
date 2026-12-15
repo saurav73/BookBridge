@@ -62,6 +62,7 @@ public class CategoryService {
      */
     @Transactional
     public Category createCategory(Category category) {
+        category.setName(requireNonBlankName(category.getName()));
         if (categoryRepository.existsByName(category.getName())) {
             throw new ResourceAlreadyExistsException("Category with name " + category.getName() + " already exists");
         }
@@ -81,11 +82,14 @@ public class CategoryService {
     public Category updateCategory(Long id, Category categoryDetails) {
         Category category = getCategoryById(id);
         
-        if (categoryDetails.getName() != null && !categoryDetails.getName().equals(category.getName())) {
-            if (categoryRepository.existsByName(categoryDetails.getName())) {
-                throw new ResourceAlreadyExistsException("Category with name " + categoryDetails.getName() + " already exists");
+        if (categoryDetails.getName() != null) {
+            String newName = requireNonBlankName(categoryDetails.getName());
+            if (!newName.equals(category.getName())) {
+                if (categoryRepository.existsByName(newName)) {
+                    throw new ResourceAlreadyExistsException("Category with name " + newName + " already exists");
+                }
+                category.setName(newName);
             }
-            category.setName(categoryDetails.getName());
         }
         
         if (categoryDetails.getDescription() != null) {
@@ -104,5 +108,21 @@ public class CategoryService {
     public void deleteCategory(Long id) {
         Category category = getCategoryById(id);
         categoryRepository.delete(category);
+    }
+
+    /**
+     * Returns the trimmed name, rejecting null or blank input so a category
+     * cannot be created or renamed to an empty/whitespace-only name (which
+     * also made the duplicate check compare untrimmed values).
+     *
+     * @param name the name to check
+     * @return the trimmed name
+     * @throws IllegalArgumentException if the name is null or blank
+     */
+    private String requireNonBlankName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Category name must not be blank");
+        }
+        return name.trim();
     }
 }
