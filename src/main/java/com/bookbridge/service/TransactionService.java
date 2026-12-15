@@ -133,9 +133,20 @@ public class TransactionService {
      *
      * @param transaction the transaction to create
      * @return the saved transaction
+     * @throws IllegalArgumentException if the book, buyer, seller or type is
+     *         missing, or the amount is negative, NaN or infinite
      */
     @Transactional
     public Transaction createTransaction(Transaction transaction) {
+        if (transaction.getBook() == null || transaction.getBuyer() == null
+                || transaction.getSeller() == null || transaction.getType() == null) {
+            throw new IllegalArgumentException("Transaction book, buyer, seller and type must not be null");
+        }
+        Double amount = transaction.getAmount();
+        if (amount != null && (amount < 0 || amount.isNaN() || amount.isInfinite())) {
+            throw new IllegalArgumentException("Transaction amount must not be negative");
+        }
+
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setStatus(TransactionStatus.PENDING);
         
