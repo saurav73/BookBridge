@@ -69,9 +69,15 @@ public class MessageService {
      * @param content the message text
      * @param relatedBook the book the conversation relates to, or null
      * @return the saved message
+     * @throws IllegalArgumentException if the content is null or blank
      */
     @Transactional
     public Message sendMessage(User sender, User receiver, String content, Book relatedBook) {
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Message content must not be blank");
+        }
+        content = content.trim();
+
         // Find or create chat
         Chat chat;
         Optional<Chat> existingChat;
