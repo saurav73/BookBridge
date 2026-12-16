@@ -45,9 +45,22 @@ public class UserService {
      * @param panDocumentImage optional PAN document image, may be null or empty
      * @return the saved user
      * @throws UserAlreadyExistsException if the username or email is taken
+     * @throws IllegalArgumentException if the username, email, password or
+     *         full name is null or blank
      */
     @Transactional
     public User registerUser(User user, MultipartFile idCardImage, MultipartFile panDocumentImage) {
+        if (user == null || isBlank(user.getUsername()) || isBlank(user.getEmail())
+                || isBlank(user.getPassword()) || isBlank(user.getFullName())) {
+            throw new IllegalArgumentException(
+                    "Username, email, password and full name must not be blank");
+        }
+        // Trim identity fields so the duplicate checks below compare the
+        // values that are actually stored (' alice ' vs 'alice').
+        user.setUsername(user.getUsername().trim());
+        user.setEmail(user.getEmail().trim());
+        user.setFullName(user.getFullName().trim());
+
         if (userRepository.existsByUsername(user.getUsername())) {
             throw new UserAlreadyExistsException("Username already exists");
         }
@@ -287,5 +300,9 @@ public class UserService {
         User user = getUserById(id);
         user.setRole(role);
         return userRepository.save(user);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }
