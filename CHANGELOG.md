@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-16
+- `UserService`: reject blank registration fields — `registerUser` now requires non-blank username/email/password/fullName and trims the identity fields before the duplicate checks, so ` alice ` and `alice` can no longer both register and a blank password is not hashed; `AuthController` already maps the error to 400 (the password itself is not trimmed)
+- `UserService`: reject blank fields on profile update — provided-but-blank username/email/fullName and whitespace-only passwords now throw `IllegalArgumentException` (400 via the controller) instead of overwriting the stored values, with provided identity fields trimmed before the duplicate check; null still means leave unchanged and an empty password still keeps the current one
+- `NotificationService`: validate before saving — `createNotification` now requires a recipient and a non-blank message (trimmed) up front instead of saving first and NPE-ing on the recipient during the WebSocket push, which rolled back the caller's transaction
+- No repo-relevant work shipped since 2026-12-15 — only maintenance commits
+
 ## 2026-12-15
 - `CategoryService`: reject blank category names — create and rename now require a non-blank name and store it trimmed, so the duplicate check no longer compares untrimmed values (` Fiction ` vs `Fiction`); the controller already maps the error to 400
 - `MessageService`: reject null/blank message content before creating a chat or notifying the receiver, trimming stored content; the REST endpoint maps the error to 400 and the WebSocket handler catches it
