@@ -73,9 +73,19 @@ public class NotificationService {
      *
      * @param notification the notification to create
      * @return the saved notification
+     * @throws IllegalArgumentException if the notification, its recipient or
+     *         its message is null or blank
      */
     @Transactional
     public Notification createNotification(Notification notification) {
+        if (notification == null || notification.getUser() == null
+                || notification.getMessage() == null
+                || notification.getMessage().trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Notification recipient and message must not be blank");
+        }
+        notification.setMessage(notification.getMessage().trim());
+
         notification.setCreatedAt(LocalDateTime.now());
         notification.setRead(false);
         
