@@ -214,9 +214,30 @@ public class UserService {
      * @param panDocumentImage optional replacement PAN document image, may be null or empty
      * @return the updated user
      * @throws UserAlreadyExistsException if a changed username or email is taken
+     * @throws IllegalArgumentException if a provided username, email, full
+     *         name or password is blank (null means leave unchanged)
      */
     @Transactional
     public User updateUser(Long id, User userDetails, MultipartFile idCardImage, MultipartFile panDocumentImage) {
+        if (userDetails == null
+                || (userDetails.getUsername() != null && isBlank(userDetails.getUsername()))
+                || (userDetails.getEmail() != null && isBlank(userDetails.getEmail()))
+                || (userDetails.getFullName() != null && isBlank(userDetails.getFullName()))
+                || (userDetails.getPassword() != null && !userDetails.getPassword().isEmpty()
+                        && isBlank(userDetails.getPassword()))) {
+            throw new IllegalArgumentException(
+                    "Username, email, full name and password must not be blank when provided");
+        }
+        if (userDetails.getUsername() != null) {
+            userDetails.setUsername(userDetails.getUsername().trim());
+        }
+        if (userDetails.getEmail() != null) {
+            userDetails.setEmail(userDetails.getEmail().trim());
+        }
+        if (userDetails.getFullName() != null) {
+            userDetails.setFullName(userDetails.getFullName().trim());
+        }
+
         User user = getUserById(id);
         
         if (userDetails.getUsername() != null && !userDetails.getUsername().equals(user.getUsername())) {
