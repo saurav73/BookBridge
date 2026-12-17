@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-17
+- `ChatService`: reject self-chats — `saveChat` now throws `IllegalArgumentException` (400 via `ChatController`) when both participants are the same user (same instance or equal persisted ids), instead of creating a meaningless chat with yourself when your own id is requested
+- `BookService`: reject null status — `updateBookStatus` now throws `IllegalArgumentException` (400 via `BookController`) for a null status instead of persisting it (the column has no NOT NULL constraint), which made the book match no status filter and vanish from browse/search
+- `FileStorageService`: validate uploads — `storeFile` now throws `FileStorageException` for a null/empty file or blank subdirectory instead of storing a 0-byte file whose path callers saved, or throwing a raw `NullPointerException`
+- No repo-relevant work shipped since 2026-12-16 — only maintenance commits
+
 ## 2026-12-16
 - `UserService`: reject blank registration fields — `registerUser` now requires non-blank username/email/password/fullName and trims the identity fields before the duplicate checks, so ` alice ` and `alice` can no longer both register and a blank password is not hashed; `AuthController` already maps the error to 400 (the password itself is not trimmed)
 - `UserService`: reject blank fields on profile update — provided-but-blank username/email/fullName and whitespace-only passwords now throw `IllegalArgumentException` (400 via the controller) instead of overwriting the stored values, with provided identity fields trimmed before the duplicate check; null still means leave unchanged and an empty password still keeps the current one
