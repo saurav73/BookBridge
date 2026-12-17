@@ -91,7 +91,8 @@ public class ChatService {
      *
      * @param chat the chat to save
      * @return the saved chat
-     * @throws IllegalArgumentException if the chat or either participant is null
+     * @throws IllegalArgumentException if the chat or either participant is
+     *         null, or both participants are the same user
      */
     @Transactional
     public Chat saveChat(Chat chat) {
@@ -100,6 +101,16 @@ public class ChatService {
         }
         if (chat.getUser1() == null || chat.getUser2() == null) {
             throw new IllegalArgumentException("Chat must have both user1 and user2");
+        }
+        // A chat with oneself is meaningless and pollutes the chat list;
+        // ChatController passes the path userId straight through, so
+        // requesting a chat with your own id created one. Compare ids when
+        // both are persisted, identity otherwise.
+        Long user1Id = chat.getUser1().getId();
+        Long user2Id = chat.getUser2().getId();
+        if (chat.getUser1() == chat.getUser2()
+                || (user1Id != null && user1Id.equals(user2Id))) {
+            throw new IllegalArgumentException("Chat participants must be two different users");
         }
         return chatRepository.save(chat);
     }
