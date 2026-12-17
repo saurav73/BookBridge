@@ -306,9 +306,16 @@ public class BookService {
      * @param id the book id
      * @param status the new status
      * @return the updated book
+     * @throws IllegalArgumentException if the status is null
      */
     @Transactional
     public Book updateBookStatus(Long id, BookStatus status) {
+        // The status column has no NOT NULL constraint, so a null here was
+        // persisted and the book then matched no status filter (invisible
+        // in browse/search) instead of the request being rejected.
+        if (status == null) {
+            throw new IllegalArgumentException("Book status must not be null");
+        }
         Book book = getBookById(id);
         book.setStatus(status);
         book.setUpdatedAt(LocalDateTime.now());
