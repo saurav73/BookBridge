@@ -47,9 +47,20 @@ public class FileStorageService {
      * @param file the uploaded file
      * @param subDirectory the subdirectory under the upload root
      * @return the stored file's path relative to the upload root
-     * @throws FileStorageException if the file cannot be stored
+     * @throws FileStorageException if the file is null/empty, the
+     *         subdirectory is blank, or the file cannot be stored
      */
     public String storeFile(MultipartFile file, String subDirectory) {
+        // Callers guard with isEmpty() today, but the service itself stored
+        // a 0-byte file (and saved its path on the book/user) for an empty
+        // upload and threw a raw NullPointerException for a null file or
+        // subdirectory instead of the documented FileStorageException.
+        if (file == null || file.isEmpty()) {
+            throw new FileStorageException("Cannot store an empty file");
+        }
+        if (subDirectory == null || subDirectory.trim().isEmpty()) {
+            throw new FileStorageException("Storage subdirectory must not be blank");
+        }
         try {
             // Create subdirectory if it doesn't exist; it must stay under the
             // upload root (a "../" segment must not escape it)
