@@ -103,7 +103,15 @@ public class UserService {
      * @return the authenticated user, or null when credentials are invalid
      */
     public User authenticateUser(String username, String password, HttpSession session) {
-        Optional<User> userOpt = userRepository.findByUsername(username);
+        // Registration and profile update store the username trimmed, so
+        // trim here too: logging in as ' alice ' otherwise never matched
+        // the stored 'alice' and failed with invalid credentials. The
+        // password is not trimmed. Blank input is simply invalid
+        // credentials (null -> 401), not a repository lookup.
+        if (isBlank(username) || password == null || session == null) {
+            return null;
+        }
+        Optional<User> userOpt = userRepository.findByUsername(username.trim());
         
         if (userOpt.isPresent()) {
             User user = userOpt.get();
