@@ -170,16 +170,23 @@ public class BookController {
         
         Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
         Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sort));
-        
-        Page<Book> books = bookService.advancedSearch(
-                keyword,
-                categoryId,
-                condition,
-                listingType,
-                minPrice,
-                maxPrice,
-                pageable);
-        
+
+        Page<Book> books;
+        try {
+            books = bookService.advancedSearch(
+                    keyword,
+                    categoryId,
+                    condition,
+                    listingType,
+                    minPrice,
+                    maxPrice,
+                    pageable);
+        } catch (IllegalArgumentException e) {
+            Map<String, String> response = new HashMap<>();
+            response.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
         Map<String, Object> response = new HashMap<>();
         response.put("books", books.getContent().stream()
                 .map(this::convertToBookResponse)

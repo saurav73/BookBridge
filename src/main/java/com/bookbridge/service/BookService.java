@@ -153,6 +153,8 @@ public class BookService {
      * @param maxPrice optional maximum price
      * @param pageable the pagination and sorting request
      * @return the requested page of matching books
+     * @throws IllegalArgumentException if a price bound is NaN or infinite,
+     *         or the minimum exceeds the maximum
      */
     public Page<Book> advancedSearch(
             String keyword,
@@ -162,7 +164,19 @@ public class BookService {
             Double minPrice,
             Double maxPrice,
             Pageable pageable) {
-        
+
+        // 'minPrice=NaN' parses as a Double, and every comparison against
+        // NaN is false, so it (like swapped bounds) silently returned an
+        // empty page that looks like 'no books match' instead of telling
+        // the caller the range itself is invalid.
+        if ((minPrice != null && (minPrice.isNaN() || minPrice.isInfinite()))
+                || (maxPrice != null && (maxPrice.isNaN() || maxPrice.isInfinite()))) {
+            throw new IllegalArgumentException("Price bounds must be finite numbers");
+        }
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new IllegalArgumentException("Minimum price must not exceed maximum price");
+        }
+
         Category category = null;
         if (categoryId != null) {
             category = categoryRepository.findById(categoryId)
