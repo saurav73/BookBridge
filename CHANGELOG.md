@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-18
+- `MessageService`: reject self-messages — `sendMessage` now throws `IllegalArgumentException` (400 via the REST endpoint, caught by the WebSocket handler) for a null sender/receiver or when both are the same user; it creates the chat directly instead of going through `ChatService.saveChat`, so sending to your own id still created a self-chat and a notification to yourself despite yesterday's self-chat rejection
+- `UserService`: trim username on login — `authenticateUser` now trims the username before lookup, matching registration/profile update which store it trimmed, so logging in as ` alice ` no longer fails against the stored `alice`; blank username, null password or null session return invalid credentials (401) instead of a repository lookup or NPE, and the password itself is not trimmed
+- `BookService`: validate search price bounds — `advancedSearch` now throws `IllegalArgumentException` (400 via `BookController`, which previously had no error handling on the search endpoint) for NaN/infinite bounds or `minPrice` greater than `maxPrice`, instead of silently returning an empty page that looks like no books match (`minPrice=NaN` parses as a Double and every comparison against NaN is false)
+- No repo-relevant work shipped since 2026-12-17 — only maintenance commits
+
 ## 2026-12-17
 - `ChatService`: reject self-chats — `saveChat` now throws `IllegalArgumentException` (400 via `ChatController`) when both participants are the same user (same instance or equal persisted ids), instead of creating a meaningless chat with yourself when your own id is requested
 - `BookService`: reject null status — `updateBookStatus` now throws `IllegalArgumentException` (400 via `BookController`) for a null status instead of persisting it (the column has no NOT NULL constraint), which made the book match no status filter and vanish from browse/search
