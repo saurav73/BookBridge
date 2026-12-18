@@ -69,10 +69,24 @@ public class MessageService {
      * @param content the message text
      * @param relatedBook the book the conversation relates to, or null
      * @return the saved message
-     * @throws IllegalArgumentException if the content is null or blank
+     * @throws IllegalArgumentException if the sender or receiver is null, both
+     *         are the same user, or the content is null or blank
      */
     @Transactional
     public Message sendMessage(User sender, User receiver, String content, Book relatedBook) {
+        if (sender == null || receiver == null) {
+            throw new IllegalArgumentException("Message sender and receiver must not be null");
+        }
+        // This method creates the chat directly instead of going through
+        // ChatService.saveChat, so without this check sending a message to
+        // your own id still created a self-chat (plus a notification to
+        // yourself) even though saveChat rejects self-chats. Compare ids
+        // when both are persisted, identity otherwise.
+        Long senderId = sender.getId();
+        Long receiverId = receiver.getId();
+        if (sender == receiver || (senderId != null && senderId.equals(receiverId))) {
+            throw new IllegalArgumentException("You cannot send a message to yourself");
+        }
         if (content == null || content.trim().isEmpty()) {
             throw new IllegalArgumentException("Message content must not be blank");
         }
