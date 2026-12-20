@@ -323,9 +323,17 @@ public class UserService {
      * @param id the user id
      * @param role the role to assign
      * @return the updated user
+     * @throws IllegalArgumentException if the role is null
      */
     @Transactional
     public User setUserRole(Long id, UserRole role) {
+        // The role column has no NOT NULL constraint, so a null here was
+        // persisted and the account then matched neither USER nor ADMIN
+        // (isAdmin false, role null in API responses) instead of the
+        // request being rejected; the controller maps this to 400.
+        if (role == null) {
+            throw new IllegalArgumentException("User role must not be null");
+        }
         User user = getUserById(id);
         user.setRole(role);
         return userRepository.save(user);
