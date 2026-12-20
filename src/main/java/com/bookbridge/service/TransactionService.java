@@ -133,14 +133,26 @@ public class TransactionService {
      *
      * @param transaction the transaction to create
      * @return the saved transaction
-     * @throws IllegalArgumentException if the book, buyer, seller or type is
-     *         missing, or the amount is negative, NaN or infinite
+     * @throws IllegalArgumentException if the transaction, book, buyer,
+     *         seller or type is missing, the buyer and seller are the same
+     *         user, or the amount is negative, NaN or infinite
      */
     @Transactional
     public Transaction createTransaction(Transaction transaction) {
-        if (transaction.getBook() == null || transaction.getBuyer() == null
+        if (transaction == null || transaction.getBook() == null || transaction.getBuyer() == null
                 || transaction.getSeller() == null || transaction.getType() == null) {
             throw new IllegalArgumentException("Transaction book, buyer, seller and type must not be null");
+        }
+        // The controller blocks requesting your own book, but the service
+        // is the boundary other callers use (as with self-chats and
+        // self-messages): a buyer who is also the seller would mark their
+        // own book PENDING and notify themselves. Compare ids when both
+        // are persisted, identity otherwise.
+        Long buyerId = transaction.getBuyer().getId();
+        Long sellerId = transaction.getSeller().getId();
+        if (transaction.getBuyer() == transaction.getSeller()
+                || (buyerId != null && buyerId.equals(sellerId))) {
+            throw new IllegalArgumentException("Buyer and seller must be two different users");
         }
         Double amount = transaction.getAmount();
         if (amount != null && (amount < 0 || amount.isNaN() || amount.isInfinite())) {
