@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-20
+- `TransactionService`: reject self-transactions — `createTransaction` now throws `IllegalArgumentException` (400 via the controller) for a null transaction or when buyer and seller are the same user (same instance or equal persisted ids); the controller already blocked requesting your own book, but the service boundary did not, so a self-transaction would have marked the book `PENDING` and notified the seller about their own request
+- `UserService`: reject null role — `setUserRole` now throws `IllegalArgumentException` (400 via the controller) for a null role instead of persisting it (the column has no NOT NULL constraint), which left the account matching neither `USER` nor `ADMIN`
+- `CategoryService`: normalize descriptions — create and update now store the description trimmed, with a blank description stored as null (on update, a provided blank clears the stored one; null still means leave unchanged), and a null category/details argument throws `IllegalArgumentException` (400 via the controller) instead of an NPE
+- No repo-relevant work shipped since 2026-12-18 — only maintenance commits
+
 ## 2026-12-18
 - `MessageService`: reject self-messages — `sendMessage` now throws `IllegalArgumentException` (400 via the REST endpoint, caught by the WebSocket handler) for a null sender/receiver or when both are the same user; it creates the chat directly instead of going through `ChatService.saveChat`, so sending to your own id still created a self-chat and a notification to yourself despite yesterday's self-chat rejection
 - `UserService`: trim username on login — `authenticateUser` now trims the username before lookup, matching registration/profile update which store it trimmed, so logging in as ` alice ` no longer fails against the stored `alice`; blank username, null password or null session return invalid credentials (401) instead of a repository lookup or NPE, and the password itself is not trimmed
