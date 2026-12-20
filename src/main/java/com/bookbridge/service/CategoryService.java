@@ -59,10 +59,15 @@ public class CategoryService {
      * @param category the category to create
      * @return the saved category
      * @throws ResourceAlreadyExistsException if the name is already taken
+     * @throws IllegalArgumentException if the category is null or its name is blank
      */
     @Transactional
     public Category createCategory(Category category) {
+        if (category == null) {
+            throw new IllegalArgumentException("Category must not be null");
+        }
         category.setName(requireNonBlankName(category.getName()));
+        category.setDescription(normalizeDescription(category.getDescription()));
         if (categoryRepository.existsByName(category.getName())) {
             throw new ResourceAlreadyExistsException("Category with name " + category.getName() + " already exists");
         }
@@ -77,9 +82,13 @@ public class CategoryService {
      * @param categoryDetails the new field values
      * @return the updated category
      * @throws ResourceAlreadyExistsException if the new name is already taken
+     * @throws IllegalArgumentException if the details are null or a provided name is blank
      */
     @Transactional
     public Category updateCategory(Long id, Category categoryDetails) {
+        if (categoryDetails == null) {
+            throw new IllegalArgumentException("Category details must not be null");
+        }
         Category category = getCategoryById(id);
         
         if (categoryDetails.getName() != null) {
@@ -93,7 +102,9 @@ public class CategoryService {
         }
         
         if (categoryDetails.getDescription() != null) {
-            category.setDescription(categoryDetails.getDescription());
+            // A provided blank description clears the stored one instead
+            // of persisting whitespace; null still means leave unchanged.
+            category.setDescription(normalizeDescription(categoryDetails.getDescription()));
         }
         
         return categoryRepository.save(category);
@@ -124,5 +135,19 @@ public class CategoryService {
             throw new IllegalArgumentException("Category name must not be blank");
         }
         return name.trim();
+    }
+
+    /**
+     * Returns the trimmed description, or null when it is null or blank,
+     * so a whitespace-only description is never stored as-is.
+     *
+     * @param description the description to normalize, may be null
+     * @return the trimmed description, or null
+     */
+    private String normalizeDescription(String description) {
+        if (description == null || description.trim().isEmpty()) {
+            return null;
+        }
+        return description.trim();
     }
 }
