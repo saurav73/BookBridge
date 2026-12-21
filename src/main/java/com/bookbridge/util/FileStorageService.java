@@ -92,7 +92,15 @@ public class FileStorageService {
                 Files.copy(inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING);
             }
             
-            return subDirectory + "/" + fileName;
+            // Return the path relative to the upload root, derived from
+            // where the file actually landed. Echoing the raw
+            // subDirectory back preserved "./" or "a/../a" segments,
+            // doubled the slash for a trailing-slash subdirectory, and
+            // would have stored an absolute filesystem path if an
+            // absolute subdirectory inside the root was ever passed.
+            return this.fileStorageLocation.relativize(targetLocation)
+                    .toString()
+                    .replace('\\', '/');
         } catch (IOException ex) {
             throw new FileStorageException("Could not store file. Please try again!", ex);
         }
