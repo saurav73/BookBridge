@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-21
+- `NotificationService`: reject null type, normalize link — `createNotification` now throws `IllegalArgumentException` when the notification type is null instead of persisting it (the column has no NOT NULL constraint), which left the notification matching no type filter; every current caller sets a type. The link is now stored trimmed, with a blank link stored as null instead of a whitespace-only path
+- `ChatService`: guard null user on delete — `deleteChat` now throws `IllegalArgumentException` (400 via `ChatController`) for a null or unpersisted current user instead of an NPE, and the participant check compares ids null-safely so a legacy chat with a missing participant reads as not authorized
+- `FileStorageService`: normalized upload path — `storeFile` now returns the stored path relativized against the upload root instead of echoing the raw subdirectory back, which preserved `./` or `a/../a` segments, doubled the slash for a trailing-slash subdirectory, and would have stored an absolute filesystem path for an absolute subdirectory inside the root
+- No repo-relevant work shipped since 2026-12-20 — only maintenance commits
+
 ## 2026-12-20
 - `TransactionService`: reject self-transactions — `createTransaction` now throws `IllegalArgumentException` (400 via the controller) for a null transaction or when buyer and seller are the same user (same instance or equal persisted ids); the controller already blocked requesting your own book, but the service boundary did not, so a self-transaction would have marked the book `PENDING` and notified the seller about their own request
 - `UserService`: reject null role — `setUserRole` now throws `IllegalArgumentException` (400 via the controller) for a null role instead of persisting it (the column has no NOT NULL constraint), which left the account matching neither `USER` nor `ADMIN`
