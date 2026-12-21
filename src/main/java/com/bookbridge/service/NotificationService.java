@@ -73,18 +73,28 @@ public class NotificationService {
      *
      * @param notification the notification to create
      * @return the saved notification
-     * @throws IllegalArgumentException if the notification, its recipient or
-     *         its message is null or blank
+     * @throws IllegalArgumentException if the notification, its recipient,
+     *         its type or its message is null or blank
      */
     @Transactional
     public Notification createNotification(Notification notification) {
+        // The type column has no NOT NULL constraint, so a caller that
+        // forgot setType persisted a notification matching no type filter.
+        // Every current caller sets one; reject null at this boundary.
         if (notification == null || notification.getUser() == null
+                || notification.getType() == null
                 || notification.getMessage() == null
                 || notification.getMessage().trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Notification recipient and message must not be blank");
+                    "Notification recipient, type and message must not be blank");
         }
         notification.setMessage(notification.getMessage().trim());
+        // Store the link trimmed, with a blank link as null, so clients
+        // do not navigate to a whitespace-only path.
+        if (notification.getLink() != null) {
+            String link = notification.getLink().trim();
+            notification.setLink(link.isEmpty() ? null : link);
+        }
 
         notification.setCreatedAt(LocalDateTime.now());
         notification.setRead(false);
