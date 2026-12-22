@@ -215,8 +215,10 @@ public class TransactionService {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Transaction not found with ID: " + id));
 
-        // Check if the current user is the seller
-        if (transaction.getSeller() == null || !transaction.getSeller().getId().equals(currentUser.getId())) {
+        // Check if the current user is the seller (null-safely: a seller
+        // with no id, or an unpersisted current user, is not authorized
+        // instead of NPE-ing on getId().equals(...))
+        if (!isUser(transaction.getSeller(), currentUser)) {
             throw new IllegalStateException("You are not authorized to update this transaction");
         }
 
@@ -311,20 +313,39 @@ public class TransactionService {
      */
     @Transactional
     public void deleteTransaction(Long id, User currentUser) {
+        if (currentUser == null || currentUser.getId() == null) {
+            throw new IllegalArgumentException("Current user must not be null");
+        }
         Transaction transaction = getTransactionById(id);
-        
-        // Check if the current user is the seller or buyer of the transaction
-        if (!transaction.getSeller().getId().equals(currentUser.getId()) && 
-            !transaction.getBuyer().getId().equals(currentUser.getId())) {
+
+        // Check if the current user is the seller or buyer of the
+        // transaction (null-safely: a legacy row missing either party
+        // reads as not authorized instead of NPE-ing)
+        if (!isUser(transaction.getSeller(), currentUser)
+                && !isUser(transaction.getBuyer(), currentUser)) {
             throw new IllegalStateException("You are not authorized to delete this transaction");
         }
-        
-        // If transaction is in PENDING status, update book status back to AVAILABLE
-        if (transaction.getStatus() == TransactionStatus.PENDING) {
-            Book book = transaction.getBook();
-            bookService.updateBookStatus(book.getId(), BookStatus.AVAILABLE);
+
+        // If transaction is in PENDING status, update book status back to
+        // AVAILABLE (only when the book still exists; a missing book used
+        // to NPE here and block the delete entirely)
+        if (transaction.getStatus() == TransactionStatus.PENDING
+                && transaction.getBook() != null) {
+            bookService.updateBookStatus(transaction.getBook().getId(), BookStatus.AVAILABLE);
         }
         
         transactionRepository.delete(transaction);
+    }
+
+    /**
+     * Whether the two users are the same persisted user, comparing ids
+     * null-safely so a transaction with a missing seller/buyer simply
+     * does not match instead of throwing a NullPointerException.
+     */
+    private boolean isUser(User user, User currentUser) {
+        return user != null
+                && currentUser != null
+                && currentUser.getId() != null
+                && currentUser.getId().equals(user.getId());
     }
 }
