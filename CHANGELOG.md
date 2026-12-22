@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-22
+- `BookService`: guard null book/owner/user — `createBook` now throws `IllegalArgumentException` (400 via `BookController`) for a null book or owner instead of NPE-ing or persisting an orphan listing no one could update/delete; `updateBook`/`deleteBook` reject a null details/current user up front and compare the owner id null-safely, so a legacy listing with no owner reads as not authorized instead of an NPE
+- `MessageService`: guard null user/chat — `markMessageAsRead`, `markAllMessagesAsRead` and `deleteMessage` now reject a null/unpersisted current user (and a null chat on the sweep) with `IllegalArgumentException` instead of NPE-ing on the authorization comparison, and sender/receiver ids are compared null-safely so a legacy message missing either party simply does not match
+- `TransactionService`: null-safe party checks — `updateTransactionStatus` and `deleteTransaction` compare seller/buyer ids null-safely (a missing party or unpersisted user reads as not authorized instead of an NPE), `deleteTransaction` rejects a null current user up front, and deleting a pending transaction whose book is gone no longer NPEs before the delete
+- No repo-relevant work shipped since 2026-12-21 — only maintenance commits
+
 ## 2026-12-21
 - `NotificationService`: reject null type, normalize link — `createNotification` now throws `IllegalArgumentException` when the notification type is null instead of persisting it (the column has no NOT NULL constraint), which left the notification matching no type filter; every current caller sets a type. The link is now stored trimmed, with a blank link stored as null instead of a whitespace-only path
 - `ChatService`: guard null user on delete — `deleteChat` now throws `IllegalArgumentException` (400 via `ChatController`) for a null or unpersisted current user instead of an NPE, and the participant check compares ids null-safely so a legacy chat with a missing participant reads as not authorized
