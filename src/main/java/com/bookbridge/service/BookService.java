@@ -200,9 +200,17 @@ public class BookService {
      * @param image optional cover image, may be null or empty
      * @param owner the listing owner
      * @return the saved book
+     * @throws IllegalArgumentException if the book or owner is null, or the
+     *         title/author is blank or the price is invalid
      */
     @Transactional
     public Book createBook(Book book, MultipartFile image, User owner) {
+        // A null book NPE'd below, and a null owner was persisted as an
+        // orphan listing no one could update or delete (both check the
+        // owner id); reject both at the service boundary instead.
+        if (book == null || owner == null) {
+            throw new IllegalArgumentException("Book and owner must not be null");
+        }
         // Required request params can still arrive blank ("title="), and a
         // negative or NaN price would poison search price bounds; reject
         // both here so the controller returns 400 instead of saving them.
@@ -237,10 +245,14 @@ public class BookService {
      */
     @Transactional
     public Book updateBook(Long id, Book bookDetails, MultipartFile image, User currentUser) {
+        if (bookDetails == null || currentUser == null || currentUser.getId() == null) {
+            throw new IllegalArgumentException("Book details and current user must not be null");
+        }
         Book book = getBookById(id);
-        
-        // Check if the current user is the owner of the book
-        if (!book.getOwner().getId().equals(currentUser.getId())) {
+
+        // Check if the current user is the owner of the book (null-safely:
+        // a legacy listing with no owner reads as not authorized, not NPE)
+        if (!isOwner(book, currentUser)) {
             throw new IllegalStateException("You are not authorized to update this book");
         }
         
@@ -299,10 +311,13 @@ public class BookService {
      */
     @Transactional
     public void deleteBook(Long id, User currentUser) {
+        if (currentUser == null || currentUser.getId() == null) {
+            throw new IllegalArgumentException("Current user must not be null");
+        }
         Book book = getBookById(id);
-        
-        // Check if the current user is the owner of the book
-        if (!book.getOwner().getId().equals(currentUser.getId())) {
+
+        // Check if the current user is the owner of the book (null-safely)
+        if (!isOwner(book, currentUser)) {
             throw new IllegalStateException("You are not authorized to delete this book");
         }
         
@@ -334,6 +349,18 @@ public class BookService {
         book.setStatus(status);
         book.setUpdatedAt(LocalDateTime.now());
         return bookRepository.save(book);
+    }
+
+    /**
+     * Whether the user owns the book, comparing ids null-safely so a
+     * listing with a missing owner (or an unpersisted user) is simply
+     * not owned instead of throwing a NullPointerException.
+     */
+    private boolean isOwner(Book book, User currentUser) {
+        return book.getOwner() != null
+                && currentUser != null
+                && currentUser.getId() != null
+                && currentUser.getId().equals(book.getOwner().getId());
     }
 
     /**
