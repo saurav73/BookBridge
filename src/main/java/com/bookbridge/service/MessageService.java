@@ -164,10 +164,12 @@ public class MessageService {
      */
     @Transactional
     public Message markMessageAsRead(Long id, User currentUser) {
+        requireCurrentUser(currentUser);
         Message message = getMessageById(id);
-        
+
         // Check if the current user is the receiver of the message
-        if (!message.getReceiver().getId().equals(currentUser.getId())) {
+        // (null-safely: a legacy message with no receiver is not theirs)
+        if (!isUser(message.getReceiver(), currentUser)) {
             throw new IllegalStateException("You are not authorized to mark this message as read");
         }
         
@@ -188,10 +190,14 @@ public class MessageService {
      */
     @Transactional
     public void markAllMessagesAsRead(Chat chat, User currentUser) {
+        if (chat == null) {
+            throw new IllegalArgumentException("Chat must not be null");
+        }
+        requireCurrentUser(currentUser);
         List<Message> messages = messageRepository.findByChatOrderBySentAtAsc(chat);
-        
+
         for (Message message : messages) {
-            if (message.getReceiver().getId().equals(currentUser.getId()) && message.getReadAt() == null) {
+            if (isUser(message.getReceiver(), currentUser) && message.getReadAt() == null) {
                 message.setReadAt(LocalDateTime.now());
                 message.setStatus(MessageStatus.READ);
                 messageRepository.save(message);
@@ -218,13 +224,36 @@ public class MessageService {
      */
     @Transactional
     public void deleteMessage(Long id, User currentUser) {
+        requireCurrentUser(currentUser);
         Message message = getMessageById(id);
-        
-        // Check if the current user is the sender of the message
-        if (!message.getSender().getId().equals(currentUser.getId())) {
+
+        // Check if the current user is the sender of the message (null-safely)
+        if (!isUser(message.getSender(), currentUser)) {
             throw new IllegalStateException("You are not authorized to delete this message");
         }
         
         messageRepository.delete(message);
+    }
+
+    /**
+     * Rejects a null or unpersisted current user up front instead of
+     * NPE-ing on the authorization id comparison.
+     */
+    private void requireCurrentUser(User currentUser) {
+        if (currentUser == null || currentUser.getId() == null) {
+            throw new IllegalArgumentException("Current user must not be null");
+        }
+    }
+
+    /**
+     * Whether the two users are the same persisted user, comparing ids
+     * null-safely so a message with a missing sender/receiver simply
+     * does not match instead of throwing a NullPointerException.
+     */
+    private boolean isUser(User user, User currentUser) {
+        return user != null
+                && currentUser != null
+                && currentUser.getId() != null
+                && currentUser.getId().equals(user.getId());
     }
 }
