@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-23
+- `NotificationService`: null-safe recipient checks — `markNotificationAsRead` and `deleteNotification` now reject a null/unpersisted current user with `IllegalArgumentException` (400 via `NotificationController`) and compare recipient ids null-safely, so a legacy notification with no recipient reads as not authorized instead of an NPE; `markAllNotificationsAsRead` rejects a null user up front instead of querying by one
+- `UserService`: null session means logged out — `logout` is now a no-op, `getCurrentUser` returns null (so `isAdmin` is false) and `isAuthenticated` returns false for a null session, matching `authenticateUser`, instead of each NPE-ing on the session
+- `ChatController`: null-safe participant checks — the chat list no longer NPEs (500, no error handler) on a legacy chat missing a participant, reporting the other user with null id/username; the chat detail compares participant ids null-safely and lets the remaining participant view a chat whose other side is missing instead of 403-ing them
+- No repo-relevant work shipped since 2026-12-22 — only maintenance commits
+
 ## 2026-12-22
 - `BookService`: guard null book/owner/user — `createBook` now throws `IllegalArgumentException` (400 via `BookController`) for a null book or owner instead of NPE-ing or persisting an orphan listing no one could update/delete; `updateBook`/`deleteBook` reject a null details/current user up front and compare the owner id null-safely, so a legacy listing with no owner reads as not authorized instead of an NPE
 - `MessageService`: guard null user/chat — `markMessageAsRead`, `markAllMessagesAsRead` and `deleteMessage` now reject a null/unpersisted current user (and a null chat on the sweep) with `IllegalArgumentException` instead of NPE-ing on the authorization comparison, and sender/receiver ids are compared null-safely so a legacy message missing either party simply does not match
