@@ -133,10 +133,17 @@ public class UserService {
     
     /**
      * Clears the current user from the session and invalidates it.
+     * A null session is a no-op (nobody is logged in).
      *
-     * @param session the HTTP session to invalidate
+     * @param session the HTTP session to invalidate, may be null
      */
     public void logout(HttpSession session) {
+        // No session means nobody is logged in; logging out is then a
+        // no-op, not a NullPointerException. authenticateUser already
+        // treats a null session this way.
+        if (session == null) {
+            return;
+        }
         session.removeAttribute(USER_SESSION_KEY);
         session.invalidate();
     }
@@ -144,10 +151,13 @@ public class UserService {
     /**
      * Resolves the logged-in user from the session.
      *
-     * @param session the HTTP session holding the user id
+     * @param session the HTTP session holding the user id, may be null
      * @return the current user, or null when nobody is logged in
      */
     public User getCurrentUser(HttpSession session) {
+        if (session == null) {
+            return null;
+        }
         Long userId = (Long) session.getAttribute(USER_SESSION_KEY);
         
         if (userId != null) {
@@ -161,17 +171,17 @@ public class UserService {
     /**
      * Reports whether the session holds a logged-in user.
      *
-     * @param session the HTTP session to check
+     * @param session the HTTP session to check, may be null
      * @return true when a user is logged in
      */
     public boolean isAuthenticated(HttpSession session) {
-        return session.getAttribute(USER_SESSION_KEY) != null;
+        return session != null && session.getAttribute(USER_SESSION_KEY) != null;
     }
     
     /**
      * Reports whether the session's logged-in user has the ADMIN role.
      *
-     * @param session the HTTP session to check
+     * @param session the HTTP session to check, may be null
      * @return true when the current user is an admin
      */
     public boolean isAdmin(HttpSession session) {
