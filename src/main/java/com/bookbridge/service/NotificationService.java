@@ -116,14 +116,19 @@ public class NotificationService {
      * @param id the notification id
      * @param currentUser the user requesting the change
      * @return the updated notification, or unchanged if already read
+     * @throws IllegalArgumentException if the current user is null
      * @throws IllegalStateException if the user is not the recipient
      */
     @Transactional
     public Notification markNotificationAsRead(Long id, User currentUser) {
+        requireCurrentUser(currentUser);
         Notification notification = getNotificationById(id);
-        
-        // Check if the current user is the recipient of the notification
-        if (!notification.getUser().getId().equals(currentUser.getId())) {
+
+        // Check if the current user is the recipient of the notification,
+        // comparing ids null-safely: a legacy notification with no
+        // recipient (or an unpersisted recipient id) must read as "not
+        // authorized", not throw a NullPointerException.
+        if (!isRecipient(notification, currentUser)) {
             throw new IllegalStateException("You are not authorized to mark this notification as read");
         }
         
@@ -140,9 +145,11 @@ public class NotificationService {
      * Marks every unread notification of the given user as read.
      *
      * @param user the user whose notifications become read
+     * @throws IllegalArgumentException if the user is null
      */
     @Transactional
     public void markAllNotificationsAsRead(User user) {
+        requireCurrentUser(user);
         List<Notification> unreadNotifications = notificationRepository.findByUserAndReadOrderByCreatedAtDesc(user, false);
         
         for (Notification notification : unreadNotifications) {
@@ -157,14 +164,16 @@ public class NotificationService {
      *
      * @param id the notification id
      * @param currentUser the user requesting the deletion
+     * @throws IllegalArgumentException if the current user is null
      * @throws IllegalStateException if the user is not the recipient
      */
     @Transactional
     public void deleteNotification(Long id, User currentUser) {
+        requireCurrentUser(currentUser);
         Notification notification = getNotificationById(id);
-        
-        // Check if the current user is the recipient of the notification
-        if (!notification.getUser().getId().equals(currentUser.getId())) {
+
+        // Null-safe recipient check, as in markNotificationAsRead.
+        if (!isRecipient(notification, currentUser)) {
             throw new IllegalStateException("You are not authorized to delete this notification");
         }
         
@@ -187,5 +196,32 @@ public class NotificationService {
         notification.setLink(link);
         
         createNotification(notification);
+    }
+
+    /**
+     * Rejects a null or unpersisted current user up front, instead of
+     * NPE-ing on the recipient comparison or querying by a null user.
+     *
+     * @param currentUser the user to check
+     * @throws IllegalArgumentException if the user or its id is null
+     */
+    private static void requireCurrentUser(User currentUser) {
+        if (currentUser == null || currentUser.getId() == null) {
+            throw new IllegalArgumentException("Current user must not be null");
+        }
+    }
+
+    /**
+     * Reports whether the current user is the notification's recipient,
+     * comparing ids null-safely so a missing recipient simply does not
+     * match. The current user must already be validated non-null.
+     *
+     * @param notification the notification to check
+     * @param currentUser the validated current user
+     * @return true when the current user is the recipient
+     */
+    private static boolean isRecipient(Notification notification, User currentUser) {
+        return notification.getUser() != null
+                && currentUser.getId().equals(notification.getUser().getId());
     }
 }
