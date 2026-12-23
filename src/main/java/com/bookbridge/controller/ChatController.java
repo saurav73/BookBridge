@@ -61,12 +61,14 @@ public class ChatController {
                     Map<String, Object> chatMap = new HashMap<>();
                     chatMap.put("id", chat.getId());
                     
-                    // Determine the other user in the chat
-                    User otherUser = chat.getUser1().getId().equals(currentUser.getId()) ? chat.getUser2() : chat.getUser1();
-                    
+                    // Determine the other user in the chat, null-safely:
+                    // a legacy chat missing a participant must not NPE
+                    // the whole list (this endpoint has no error handler).
+                    User otherUser = otherParticipant(chat, currentUser);
+
                     Map<String, Object> user = new HashMap<>();
-                    user.put("id", otherUser.getId());
-                    user.put("username", otherUser.getUsername());
+                    user.put("id", otherUser != null ? otherUser.getId() : null);
+                    user.put("username", otherUser != null ? otherUser.getUsername() : null);
                     chatMap.put("otherUser", user);
                     
                     chatMap.put("createdAt", chat.getCreatedAt());
@@ -109,9 +111,11 @@ public class ChatController {
         try {
             Chat chat = chatService.getChatById(id);
             
-            // Check if the current user is part of the chat
-            if (chat.getUser1() == null || chat.getUser2() == null ||
-                !chat.getUser1().getId().equals(currentUser.getId()) && !chat.getUser2().getId().equals(currentUser.getId())) {
+            // Check if the current user is part of the chat, comparing
+            // ids null-safely so a missing participant (or unpersisted
+            // participant id) reads as not authorized instead of an NPE.
+            if (!isParticipant(chat.getUser1(), currentUser)
+                    && !isParticipant(chat.getUser2(), currentUser)) {
                 Map<String, String> response = new HashMap<>();
                 response.put("error", "You are not authorized to view this chat");
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -120,12 +124,13 @@ public class ChatController {
             Map<String, Object> response = new HashMap<>();
             response.put("id", chat.getId());
             
-            // Determine the other user in the chat
-            User otherUser = chat.getUser1().getId().equals(currentUser.getId()) ? chat.getUser2() : chat.getUser1();
-            
+            // Determine the other user in the chat (may be missing on a
+            // legacy chat; the current user is still a participant).
+            User otherUser = otherParticipant(chat, currentUser);
+
             Map<String, Object> user = new HashMap<>();
-            user.put("id", otherUser.getId());
-            user.put("username", otherUser.getUsername());
+            user.put("id", otherUser != null ? otherUser.getId() : null);
+            user.put("username", otherUser != null ? otherUser.getUsername() : null);
             response.put("otherUser", user);
             
             response.put("createdAt", chat.getCreatedAt());
@@ -250,5 +255,23 @@ public class ChatController {
             response.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
+    }
+
+    /**
+     * Reports whether the given participant is the current user, comparing
+     * ids null-safely so a missing participant simply does not match.
+     */
+    private static boolean isParticipant(User participant, User currentUser) {
+        return participant != null && currentUser.getId() != null
+                && currentUser.getId().equals(participant.getId());
+    }
+
+    /**
+     * Returns the participant who is not the current user, or null when
+     * that side of a legacy chat is missing.
+     */
+    private static User otherParticipant(Chat chat, User currentUser) {
+        return isParticipant(chat.getUser1(), currentUser)
+                ? chat.getUser2() : chat.getUser1();
     }
 }
