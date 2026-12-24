@@ -339,8 +339,11 @@ public class BookController {
         try {
             Book book = bookService.getBookById(id);
             
-            // Check if the current user is the owner of the book
-            if (!book.getOwner().getId().equals(currentUser.getId())) {
+            // Check if the current user is the owner of the book,
+            // comparing ids null-safely so a legacy listing with no
+            // owner reads as not authorized (403) instead of an NPE.
+            if (book.getOwner() == null || currentUser.getId() == null
+                    || !currentUser.getId().equals(book.getOwner().getId())) {
                 Map<String, String> response = new HashMap<>();
                 response.put("error", "You are not authorized to update this book's status");
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -409,9 +412,12 @@ public class BookController {
         response.put("createdAt", book.getCreatedAt());
         response.put("updatedAt", book.getUpdatedAt());
         
+        // A legacy listing may have no owner; report null id/username
+        // instead of NPE-ing the whole list (the list endpoints have
+        // no error handler).
         Map<String, Object> owner = new HashMap<>();
-        owner.put("id", book.getOwner().getId());
-        owner.put("username", book.getOwner().getUsername());
+        owner.put("id", book.getOwner() != null ? book.getOwner().getId() : null);
+        owner.put("username", book.getOwner() != null ? book.getOwner().getUsername() : null);
         response.put("owner", owner);
         
         return response;
