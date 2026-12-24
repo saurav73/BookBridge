@@ -69,8 +69,11 @@ public class MessageController {
         try {
             Chat chat = chatService.getChatById(chatId);
             
-            // Check if the current user is part of the chat
-            if (!chat.getUser1().getId().equals(currentUser.getId()) && !chat.getUser2().getId().equals(currentUser.getId())) {
+            // Check if the current user is part of the chat, comparing
+            // ids null-safely so a legacy chat missing a participant
+            // reads as not authorized instead of an NPE (400, no message).
+            if (!isParticipant(chat.getUser1(), currentUser)
+                    && !isParticipant(chat.getUser2(), currentUser)) {
                 Map<String, String> response = new HashMap<>();
                 response.put("error", "You are not authorized to view this chat");
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -244,14 +247,16 @@ public class MessageController {
         Map<String, Object> response = new HashMap<>();
         response.put("id", message.getId());
         
+        // A legacy message may be missing a party; report null
+        // id/username instead of NPE-ing the whole list.
         Map<String, Object> sender = new HashMap<>();
-        sender.put("id", message.getSender().getId());
-        sender.put("username", message.getSender().getUsername());
+        sender.put("id", message.getSender() != null ? message.getSender().getId() : null);
+        sender.put("username", message.getSender() != null ? message.getSender().getUsername() : null);
         response.put("sender", sender);
         
         Map<String, Object> receiver = new HashMap<>();
-        receiver.put("id", message.getReceiver().getId());
-        receiver.put("username", message.getReceiver().getUsername());
+        receiver.put("id", message.getReceiver() != null ? message.getReceiver().getId() : null);
+        receiver.put("username", message.getReceiver() != null ? message.getReceiver().getUsername() : null);
         response.put("receiver", receiver);
         
         response.put("content", message.getContent());
@@ -271,5 +276,14 @@ public class MessageController {
         }
         
         return response;
+    }
+
+    /**
+     * Reports whether the given participant is the current user, comparing
+     * ids null-safely so a missing participant simply does not match.
+     */
+    private static boolean isParticipant(User participant, User currentUser) {
+        return participant != null && currentUser.getId() != null
+                && currentUser.getId().equals(participant.getId());
     }
 }
