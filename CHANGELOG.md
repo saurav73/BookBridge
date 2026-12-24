@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-24
+- `MessageController`: null-safe participant checks — listing a chat's messages now compares participant ids null-safely, so the remaining participant can view a legacy chat whose other side is missing instead of an NPE surfacing as a 400 with no message, and the message response reports a missing sender/receiver with null id/username instead of failing the whole list
+- `TransactionController`: null-safe party and owner checks — the transaction detail compares seller/buyer ids null-safely (a missing party reads as not authorized, admins still pass) instead of an NPE surfacing as a misleading 404; creating a transaction for a legacy book with no owner now reaches the service, which rejects the missing seller with a clear message, an exchange book with no owner is rejected as not yours, and the response reports a missing book/seller/buyer with null fields instead of NPE-ing the list endpoints, which have no error handler
+- `BookController`: null-safe owner handling — updating a legacy listing with no owner now returns 403 instead of an NPE, and the book response reports a missing owner with null id/username instead of NPE-ing the public list, which has no error handler
+- No repo-relevant work shipped since 2026-12-23 — only maintenance commits
+
 ## 2026-12-23
 - `NotificationService`: null-safe recipient checks — `markNotificationAsRead` and `deleteNotification` now reject a null/unpersisted current user with `IllegalArgumentException` (400 via `NotificationController`) and compare recipient ids null-safely, so a legacy notification with no recipient reads as not authorized instead of an NPE; `markAllNotificationsAsRead` rejects a null user up front instead of querying by one
 - `UserService`: null session means logged out — `logout` is now a no-op, `getCurrentUser` returns null (so `isAdmin` is false) and `isAuthenticated` returns false for a null session, matching `authenticateUser`, instead of each NPE-ing on the session
