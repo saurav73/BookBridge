@@ -79,10 +79,13 @@ public class TransactionController {
         try {
             Transaction transaction = transactionService.getTransactionById(id);
             
-            // Check if the current user is the seller or buyer of the transaction
-            if (!transaction.getSeller().getId().equals(currentUser.getId()) && 
-                !transaction.getBuyer().getId().equals(currentUser.getId()) &&
-                !userService.isAdmin(session)) {
+            // Check if the current user is the seller or buyer, comparing
+            // ids null-safely so a legacy transaction missing a party
+            // reads as not authorized (admins still pass) instead of
+            // an NPE surfacing as a misleading 404.
+            if (!isSameUser(transaction.getSeller(), currentUser)
+                    && !isSameUser(transaction.getBuyer(), currentUser)
+                    && !userService.isAdmin(session)) {
                 Map<String, String> response = new HashMap<>();
                 response.put("error", "You are not authorized to view this transaction");
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -160,8 +163,10 @@ public class TransactionController {
         try {
             Book book = bookService.getBookById(bookId);
             
-            // Check if the current user is not the owner of the book
-            if (book.getOwner().getId().equals(currentUser.getId())) {
+            // Check if the current user is not the owner of the book.
+            // A legacy book with no owner falls through to the service,
+            // which rejects the missing seller with a clear message.
+            if (isSameUser(book.getOwner(), currentUser)) {
                 Map<String, String> response = new HashMap<>();
                 response.put("error", "You cannot create a transaction for your own book");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -179,8 +184,9 @@ public class TransactionController {
             if (exchangeBookId != null) {
                 Book exchangeBook = bookService.getBookById(exchangeBookId);
                 
-                // Check if the current user is the owner of the exchange book
-                if (!exchangeBook.getOwner().getId().equals(currentUser.getId())) {
+                // Check if the current user is the owner of the exchange
+                // book; a missing owner is not the current user.
+                if (!isSameUser(exchangeBook.getOwner(), currentUser)) {
                     Map<String, String> response = new HashMap<>();
                     response.put("error", "You can only offer your own books for exchange");
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -267,21 +273,24 @@ public class TransactionController {
         Map<String, Object> response = new HashMap<>();
         response.put("id", transaction.getId());
         
+        // A legacy transaction may be missing its book or a party;
+        // report null fields instead of NPE-ing the whole list
+        // (the list endpoints have no error handler).
         Map<String, Object> book = new HashMap<>();
-        book.put("id", transaction.getBook().getId());
-        book.put("title", transaction.getBook().getTitle());
-        book.put("author", transaction.getBook().getAuthor());
-        book.put("imagePath", transaction.getBook().getImagePath());
+        book.put("id", transaction.getBook() != null ? transaction.getBook().getId() : null);
+        book.put("title", transaction.getBook() != null ? transaction.getBook().getTitle() : null);
+        book.put("author", transaction.getBook() != null ? transaction.getBook().getAuthor() : null);
+        book.put("imagePath", transaction.getBook() != null ? transaction.getBook().getImagePath() : null);
         response.put("book", book);
         
         Map<String, Object> seller = new HashMap<>();
-        seller.put("id", transaction.getSeller().getId());
-        seller.put("username", transaction.getSeller().getUsername());
+        seller.put("id", transaction.getSeller() != null ? transaction.getSeller().getId() : null);
+        seller.put("username", transaction.getSeller() != null ? transaction.getSeller().getUsername() : null);
         response.put("seller", seller);
         
         Map<String, Object> buyer = new HashMap<>();
-        buyer.put("id", transaction.getBuyer().getId());
-        buyer.put("username", transaction.getBuyer().getUsername());
+        buyer.put("id", transaction.getBuyer() != null ? transaction.getBuyer().getId() : null);
+        buyer.put("username", transaction.getBuyer() != null ? transaction.getBuyer().getUsername() : null);
         response.put("buyer", buyer);
         
         response.put("type", transaction.getType());
@@ -302,5 +311,14 @@ public class TransactionController {
         }
         
         return response;
+    }
+
+    /**
+     * Reports whether the given user is the current user, comparing ids
+     * null-safely so a missing user simply does not match.
+     */
+    private static boolean isSameUser(User user, User currentUser) {
+        return user != null && currentUser.getId() != null
+                && currentUser.getId().equals(user.getId());
     }
 }
