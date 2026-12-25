@@ -3,6 +3,7 @@ package com.bookbridge.controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpSession;
@@ -107,8 +108,10 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         
-        // Only allow users to update their own profile, unless they are an admin
-        if (!currentUser.getId().equals(id) && !UserRole.ADMIN.equals(currentUser.getRole())) {
+        // Only allow users to update their own profile, unless they are an admin.
+        // Compare ids null-safely: an unpersisted current user (null id)
+        // reads as not-the-owner instead of NPE-ing before the admin check.
+        if (!Objects.equals(currentUser.getId(), id) && !UserRole.ADMIN.equals(currentUser.getRole())) {
             Map<String, String> response = new HashMap<>();
             response.put("error", "Unauthorized access");
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -152,7 +155,7 @@ public class UserController {
         }
         
         // Only allow users to delete their own account, unless they are an admin
-        if (!currentUser.getId().equals(id) && !UserRole.ADMIN.equals(currentUser.getRole())) {
+        if (!Objects.equals(currentUser.getId(), id) && !UserRole.ADMIN.equals(currentUser.getRole())) {
             Map<String, String> response = new HashMap<>();
             response.put("error", "Unauthorized access");
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
@@ -162,7 +165,7 @@ public class UserController {
             userService.deleteUser(id);
             
             // If user deleted their own account, invalidate the session
-            if (currentUser.getId().equals(id)) {
+            if (Objects.equals(currentUser.getId(), id)) {
                 userService.logout(session);
             }
             
