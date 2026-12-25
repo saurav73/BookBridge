@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-25
+- `UserController`: null-safe self checks — updating or deleting a profile now compares the current user's id null-safely, so an unpersisted current user (null id) reads as not-the-owner (admins still pass) instead of NPE-ing before the admin check, and the delete-own-account session invalidation uses the same comparison
+- `FileStorageService`: reject upload-root paths — the path resolver now throws `FileStorageException` for a null/blank path or one resolving to the upload root itself (`.` or `a/..`), so `deleteFile(".")` can no longer delete the empty upload root and `getFilePath` no longer returns the root directory as a stored file; `deleteFile` treats a blank stored path as nothing to delete, like null/empty
+- `PasswordEncoder`: explicit null handling — `encode(null)` now throws `IllegalArgumentException` instead of NPE-ing, and `matches` returns false directly for a null raw or stored password (for example a legacy account row with no stored hash) instead of relying on the catch-all swallowing the NPE
+- No repo-relevant work shipped since 2026-12-24 — only maintenance commits
+
 ## 2026-12-24
 - `MessageController`: null-safe participant checks — listing a chat's messages now compares participant ids null-safely, so the remaining participant can view a legacy chat whose other side is missing instead of an NPE surfacing as a 400 with no message, and the message response reports a missing sender/receiver with null id/username instead of failing the whole list
 - `TransactionController`: null-safe party and owner checks — the transaction detail compares seller/buyer ids null-safely (a missing party reads as not authorized, admins still pass) instead of an NPE surfacing as a misleading 404; creating a transaction for a legacy book with no owner now reaches the service, which rejects the missing seller with a clear message, an exchange book with no owner is rejected as not yours, and the response reports a missing book/seller/buyer with null fields instead of NPE-ing the list endpoints, which have no error handler
