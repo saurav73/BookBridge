@@ -113,7 +113,9 @@ public class FileStorageService {
      * @throws FileStorageException if the file cannot be deleted
      */
     public void deleteFile(String filePath) {
-        if (filePath == null || filePath.isEmpty()) {
+        // Blank counts as no stored file, same as null/empty: there is
+        // nothing to delete, and the resolver below rejects blank paths.
+        if (filePath == null || filePath.trim().isEmpty()) {
             return;
         }
         try {
@@ -140,11 +142,21 @@ public class FileStorageService {
      *
      * @param relativePath the path relative to the upload root
      * @return the normalized absolute path inside the upload root
-     * @throws FileStorageException if the path escapes the upload root
+     * @throws FileStorageException if the path is null/blank, escapes the
+     *         upload root, or resolves to the upload root itself
      */
     private Path resolveInsideUploadRoot(String relativePath) {
+        // A null path NPE-d inside resolve(), and "." (or "a/..") resolved
+        // to the upload root itself, so deleteFile(".") could delete the
+        // (empty) upload root and getFilePath(".") returned the root
+        // directory as if it were a stored file. Stored paths always name
+        // a file or subdirectory below the root, never the root itself.
+        if (relativePath == null || relativePath.trim().isEmpty()) {
+            throw new FileStorageException("Invalid file path: " + relativePath);
+        }
         Path resolved = this.fileStorageLocation.resolve(relativePath).normalize();
-        if (!resolved.startsWith(this.fileStorageLocation)) {
+        if (!resolved.startsWith(this.fileStorageLocation)
+                || resolved.equals(this.fileStorageLocation)) {
             throw new FileStorageException("Invalid file path: " + relativePath);
         }
         return resolved;
