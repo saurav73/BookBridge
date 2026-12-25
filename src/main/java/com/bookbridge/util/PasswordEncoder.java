@@ -23,8 +23,15 @@ public class PasswordEncoder {
      *
      * @param password the raw password
      * @return the Base64-encoded salted hash
+     * @throws IllegalArgumentException if the password is null
      */
     public String encode(String password) {
+        // Reject up front instead of NPE-ing on getBytes() below; callers
+        // already validate non-blank passwords, so this only fires on a
+        // programming error and should say so clearly.
+        if (password == null) {
+            throw new IllegalArgumentException("Password must not be null");
+        }
         try {
             // Generate a random salt
             SecureRandom random = new SecureRandom();
@@ -56,6 +63,12 @@ public class PasswordEncoder {
      * @return true when the password matches
      */
     public boolean matches(String rawPassword, String encodedPassword) {
+        // A missing raw or stored password can never match (for example a
+        // legacy account row with no stored hash); say so directly instead
+        // of relying on the catch-all below swallowing the NPE.
+        if (rawPassword == null || encodedPassword == null) {
+            return false;
+        }
         try {
             // Decode the stored password
             byte[] combined = Base64.getDecoder().decode(encodedPassword);
