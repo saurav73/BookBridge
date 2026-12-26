@@ -61,7 +61,7 @@ public class BookController {
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
         Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sort));
+        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sanitizeSort(sort)));
         
         Page<Book> books = bookService.getAllBooks(pageable);
         
@@ -169,7 +169,7 @@ public class BookController {
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
         Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sort));
+        Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sanitizeSort(sort)));
 
         Page<Book> books;
         try {
@@ -359,6 +359,32 @@ public class BookController {
         }
     }
     
+    /**
+     * Returns the requested sort field when it names a sortable book
+     * property, otherwise the default. The raw request value went
+     * straight into Sort.by, so an unknown field (sort=banana, or a
+     * blank sort=) threw PropertyReferenceException and surfaced as a
+     * 500 on the list and search endpoints, which have no handler.
+     *
+     * @param sort the requested sort field, may be null or blank
+     * @return a valid book property name to sort by
+     */
+    private String sanitizeSort(String sort) {
+        if (sort == null) {
+            return "createdAt";
+        }
+        switch (sort.trim()) {
+            case "title":
+            case "author":
+            case "price":
+            case "createdAt":
+            case "updatedAt":
+                return sort.trim();
+            default:
+                return "createdAt";
+        }
+    }
+
     /**
      * Clamps a requested page index to a valid value. PageRequest.of throws
      * IllegalArgumentException for a negative page, which surfaced as a 500
