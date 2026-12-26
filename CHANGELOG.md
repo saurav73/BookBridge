@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-26
+- `AdminController`: count queries for dashboard stats — the 12 status/type stats now use derived `countByStatus`/`countByListingType`/`countByType` repository queries instead of loading every matching book/transaction row into memory just to call `.size()` on it
+- `BookController`: whitelist sort fields — the list and search endpoints now accept only `title`/`author`/`price`/`createdAt`/`updatedAt` as the `sort` value and fall back to `createdAt` otherwise, instead of passing the raw request value to `Sort.by`, where an unknown or blank field threw `PropertyReferenceException` and surfaced as a 500 (neither endpoint has an error handler)
+- `TransactionService`: deleting an accepted transaction frees the book — `deleteTransaction` now restores the book to `AVAILABLE` for `ACCEPTED` as well as `PENDING` transactions (both hold the book at `PENDING`), instead of leaving it stuck at `PENDING` with no transaction left to complete or cancel
+- No repo-relevant work shipped since 2026-12-25 — only maintenance commits
+
 ## 2026-12-25
 - `UserController`: null-safe self checks — updating or deleting a profile now compares the current user's id null-safely, so an unpersisted current user (null id) reads as not-the-owner (admins still pass) instead of NPE-ing before the admin check, and the delete-own-account session invalidation uses the same comparison
 - `FileStorageService`: reject upload-root paths — the path resolver now throws `FileStorageException` for a null/blank path or one resolving to the upload root itself (`.` or `a/..`), so `deleteFile(".")` can no longer delete the empty upload root and `getFilePath` no longer returns the root directory as a stored file; `deleteFile` treats a blank stored path as nothing to delete, like null/empty
