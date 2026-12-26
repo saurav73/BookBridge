@@ -43,6 +43,16 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findByType(TransactionType type);
     
     /**
+     * Counts transactions in the given status, without loading them.
+     */
+    long countByStatus(TransactionStatus status);
+    
+    /**
+     * Counts transactions of the given type, without loading them.
+     */
+    long countByType(TransactionType type);
+    
+    /**
      * Finds a seller's transactions in the given status.
      */
     List<Transaction> findBySellerAndStatus(User seller, TransactionStatus status);

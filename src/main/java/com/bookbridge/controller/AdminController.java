@@ -58,25 +58,25 @@ public class AdminController {
         
         // Book stats
         stats.put("totalBooks", bookRepository.count());
-        stats.put("availableBooks", bookRepository.findByStatus(BookStatus.AVAILABLE).size());
-        stats.put("soldBooks", bookRepository.findByStatus(BookStatus.SOLD).size());
-        stats.put("exchangedBooks", bookRepository.findByStatus(BookStatus.EXCHANGED).size());
-        stats.put("donatedBooks", bookRepository.findByStatus(BookStatus.DONATED).size());
+        stats.put("availableBooks", bookRepository.countByStatus(BookStatus.AVAILABLE));
+        stats.put("soldBooks", bookRepository.countByStatus(BookStatus.SOLD));
+        stats.put("exchangedBooks", bookRepository.countByStatus(BookStatus.EXCHANGED));
+        stats.put("donatedBooks", bookRepository.countByStatus(BookStatus.DONATED));
         
         // Books by listing type
-        stats.put("booksForSale", bookRepository.findByListingType(ListingType.SELL).size());
-        stats.put("booksForExchange", bookRepository.findByListingType(ListingType.EXCHANGE).size());
-        stats.put("booksForDonation", bookRepository.findByListingType(ListingType.DONATE).size());
+        stats.put("booksForSale", bookRepository.countByListingType(ListingType.SELL));
+        stats.put("booksForExchange", bookRepository.countByListingType(ListingType.EXCHANGE));
+        stats.put("booksForDonation", bookRepository.countByListingType(ListingType.DONATE));
         
         // Transaction stats
         stats.put("totalTransactions", transactionRepository.count());
-        stats.put("pendingTransactions", transactionRepository.findByStatus(TransactionStatus.PENDING).size());
-        stats.put("completedTransactions", transactionRepository.findByStatus(TransactionStatus.COMPLETED).size());
+        stats.put("pendingTransactions", transactionRepository.countByStatus(TransactionStatus.PENDING));
+        stats.put("completedTransactions", transactionRepository.countByStatus(TransactionStatus.COMPLETED));
         
         // Transactions by type
-        stats.put("saleTransactions", transactionRepository.findByType(TransactionType.SALE).size());
-        stats.put("exchangeTransactions", transactionRepository.findByType(TransactionType.EXCHANGE).size());
-        stats.put("donationTransactions", transactionRepository.findByType(TransactionType.DONATION).size());
+        stats.put("saleTransactions", transactionRepository.countByType(TransactionType.SALE));
+        stats.put("exchangeTransactions", transactionRepository.countByType(TransactionType.EXCHANGE));
+        stats.put("donationTransactions", transactionRepository.countByType(TransactionType.DONATION));
         
         return ResponseEntity.ok(stats);
     }

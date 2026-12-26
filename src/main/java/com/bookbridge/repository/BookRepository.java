@@ -53,6 +53,16 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     List<Book> findByStatus(BookStatus status);
     
     /**
+     * Counts books with the given availability status, without loading them.
+     */
+    long countByStatus(BookStatus status);
+    
+    /**
+     * Counts books with the given listing type, without loading them.
+     */
+    long countByListingType(ListingType listingType);
+    
+    /**
      * Finds all books matching the given status and listing type.
      */
     @Query("SELECT b FROM Book b WHERE b.status = :status AND b.listingType = :listingType")
