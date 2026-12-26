@@ -305,7 +305,7 @@ public class TransactionService {
     
     /**
      * Deletes a transaction when the requester is its seller or buyer, restoring
-     * the book to AVAILABLE if the transaction was still pending.
+     * the book to AVAILABLE if the transaction was still pending or accepted.
      *
      * @param id the transaction id
      * @param currentUser the user requesting the deletion
@@ -326,10 +326,14 @@ public class TransactionService {
             throw new IllegalStateException("You are not authorized to delete this transaction");
         }
 
-        // If transaction is in PENDING status, update book status back to
-        // AVAILABLE (only when the book still exists; a missing book used
-        // to NPE here and block the delete entirely)
-        if (transaction.getStatus() == TransactionStatus.PENDING
+        // PENDING and ACCEPTED both hold the book at PENDING (create and
+        // accept set it), so deleting either must restore AVAILABLE;
+        // deleting an accepted transaction used to leave the book stuck
+        // at PENDING with no transaction left to complete or cancel.
+        // Only when the book still exists; a missing book used to NPE
+        // here and block the delete entirely.
+        if ((transaction.getStatus() == TransactionStatus.PENDING
+                || transaction.getStatus() == TransactionStatus.ACCEPTED)
                 && transaction.getBook() != null) {
             bookService.updateBookStatus(transaction.getBook().getId(), BookStatus.AVAILABLE);
         }
