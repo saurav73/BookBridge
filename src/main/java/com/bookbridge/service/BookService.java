@@ -177,6 +177,15 @@ public class BookService {
             throw new IllegalArgumentException("Minimum price must not exceed maximum price");
         }
 
+        // The query matches the keyword with LIKE CONCAT('%', :keyword, '%')
+        // and has no null guard (unlike the other filters): a null keyword
+        // makes the CONCAT null, so the LIKE is never true and a
+        // filter-only search silently returned an empty page, despite the
+        // documented 'null filters are ignored'. Normalize null/blank to
+        // the empty keyword the controller defaults to, and trim so
+        // ' dune ' matches the trimmed stored titles/authors.
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+
         Category category = null;
         if (categoryId != null) {
             category = categoryRepository.findById(categoryId)
@@ -184,7 +193,7 @@ public class BookService {
         }
         
         return bookRepository.advancedSearch(
-                keyword,
+                normalizedKeyword,
                 category,
                 condition,
                 listingType,
