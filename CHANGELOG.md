@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-27
+- `BookService`: normalize the search keyword — `advancedSearch` now treats a null/blank keyword as the empty keyword (and trims it) instead of passing it to the query, whose `LIKE CONCAT('%', :keyword, '%')` has no null guard, so a null keyword made the match never true and a filter-only search silently returned an empty page despite the documented "null filters are ignored"
+- `UserService`: trim username on lookup — `getUserByUsername` now trims before the repository lookup, matching registration/profile update/login which store and compare it trimmed, so looking up ` alice ` no longer reports a registered user as missing; a null/blank username throws `IllegalArgumentException` instead of a lookup
+- Uploads: reject a blank `file.upload-dir` — `FileStorageService` now fails fast with `FileStorageException` instead of resolving `Paths.get("")` to the working directory and storing uploads loose in the app root, and `WebConfig` falls back to `uploads` instead of registering `file:/` (the whole filesystem) under `/uploads/**`; both trim a padded value
+- No repo-relevant work shipped since 2026-12-26 — only maintenance commits
+
 ## 2026-12-26
 - `AdminController`: count queries for dashboard stats — the 12 status/type stats now use derived `countByStatus`/`countByListingType`/`countByType` repository queries instead of loading every matching book/transaction row into memory just to call `.size()` on it
 - `BookController`: whitelist sort fields — the list and search endpoints now accept only `title`/`author`/`price`/`createdAt`/`updatedAt` as the `sort` value and fall back to `createdAt` otherwise, instead of passing the raw request value to `Sort.by`, where an unknown or blank field threw `PropertyReferenceException` and surfaced as a 500 (neither endpoint has an error handler)
