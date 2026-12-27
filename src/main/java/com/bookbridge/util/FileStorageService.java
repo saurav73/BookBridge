@@ -29,7 +29,15 @@ public class FileStorageService {
      * @param uploadDir the upload directory, defaults to "uploads"
      */
     public FileStorageService(@Value("${file.upload-dir:uploads}") String uploadDir) {
-        this.fileStorageLocation = Paths.get(uploadDir)
+        // A blank file.upload-dir (e.g. an empty environment override)
+        // resolved Paths.get("") to the working directory itself, so
+        // uploads were stored loose in the app root instead of failing
+        // fast with a clear configuration error. Trim so a padded value
+        // does not create a directory with spaces in its name.
+        if (uploadDir == null || uploadDir.trim().isEmpty()) {
+            throw new FileStorageException("file.upload-dir must not be blank");
+        }
+        this.fileStorageLocation = Paths.get(uploadDir.trim())
                 .toAbsolutePath()
                 .normalize();
         

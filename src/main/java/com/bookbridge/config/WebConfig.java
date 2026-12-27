@@ -29,7 +29,15 @@ public class WebConfig implements WebMvcConfigurer {
     /** Serves uploaded book photos from the configured upload directory under /uploads/**. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // A blank file.upload-dir made this "file:/", serving the whole
+        // filesystem under /uploads/**. Fall back to the default upload
+        // directory (FileStorageService rejects a blank value outright,
+        // so this only guards the resource handler itself), and trim to
+        // match the directory uploads are actually stored in.
+        String normalizedUploadDir = uploadDir == null || uploadDir.trim().isEmpty()
+                ? "uploads"
+                : uploadDir.trim();
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadDir + "/");
+                .addResourceLocations("file:" + normalizedUploadDir + "/");
     }
 }
