@@ -207,10 +207,20 @@ public class UserService {
      * @param username the username
      * @return the matching user
      * @throws ResourceNotFoundException if no user has the given username
+     * @throws IllegalArgumentException if the username is null or blank
      */
     public User getUserByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
+        // Registration, profile update and login all trim the username,
+        // so trim here too: looking up ' alice ' otherwise never matched
+        // the stored 'alice' and reported a registered user as missing.
+        // Blank input is a caller error, not a repository lookup.
+        if (isBlank(username)) {
+            throw new IllegalArgumentException("Username must not be blank");
+        }
+        String normalizedUsername = username.trim();
+        return userRepository.findByUsername(normalizedUsername)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with username: " + normalizedUsername));
     }
     
     /**
