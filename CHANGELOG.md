@@ -2,6 +2,12 @@
 
 Dated record of shipped work.
 
+## 2026-12-28
+- `BookService`: normalize the keyword in `searchBooksByKeyword` — the simple keyword search now treats a null keyword as the empty keyword (and trims it) like `advancedSearch` already does, instead of passing it to the query whose `LIKE CONCAT('%', :keyword, '%')` has no null guard, so a null keyword silently returned no books
+- `CategoryService`: trim name on lookup — `getCategoryByName` now trims before the repository lookup, matching create/update which store names trimmed, so looking up ` Fiction ` no longer reports an existing category as missing; a null/blank name throws `IllegalArgumentException` instead of a lookup
+- `MessageController`: reject malformed WebSocket payloads — the STOMP chat handler now checks for a null payload or missing `senderId`/`receiverId`/`content` up front and logs what was missing, instead of NPE-ing on `.toString()` and logging `Error processing WebSocket message: null`
+- No repo-relevant work shipped since 2026-12-27 — only maintenance commits
+
 ## 2026-12-27
 - `BookService`: normalize the search keyword — `advancedSearch` now treats a null/blank keyword as the empty keyword (and trims it) instead of passing it to the query, whose `LIKE CONCAT('%', :keyword, '%')` has no null guard, so a null keyword made the match never true and a filter-only search silently returned an empty page despite the documented "null filters are ignored"
 - `UserService`: trim username on lookup — `getUserByUsername` now trims before the repository lookup, matching registration/profile update/login which store and compare it trimmed, so looking up ` alice ` no longer reports a registered user as missing; a null/blank username throws `IllegalArgumentException` instead of a lookup
