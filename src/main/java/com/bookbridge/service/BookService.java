@@ -138,7 +138,12 @@ public class BookService {
      * @return matching books
      */
     public List<Book> searchBooksByKeyword(String keyword) {
-        return bookRepository.searchByKeyword(keyword);
+        // Same normalization as advancedSearch: the query matches with
+        // LIKE CONCAT('%', :keyword, '%') and has no null guard, so a
+        // null keyword made the CONCAT null and the search silently
+        // returned nothing; trim so ' dune ' matches stored titles.
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        return bookRepository.searchByKeyword(normalizedKeyword);
     }
     
     /**
