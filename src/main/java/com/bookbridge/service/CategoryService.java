@@ -47,10 +47,15 @@ public class CategoryService {
      * @param name the category name
      * @return the matching category
      * @throws ResourceNotFoundException if no category has the given name
+     * @throws IllegalArgumentException if the name is null or blank
      */
     public Category getCategoryByName(String name) {
-        return categoryRepository.findByName(name)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with name: " + name));
+        // Create/update store names trimmed, so trim on lookup too:
+        // ' Fiction ' previously reported an existing category as
+        // missing, and a blank name did a pointless repository lookup.
+        String normalizedName = requireNonBlankName(name);
+        return categoryRepository.findByName(normalizedName)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with name: " + normalizedName));
     }
     
     /**
