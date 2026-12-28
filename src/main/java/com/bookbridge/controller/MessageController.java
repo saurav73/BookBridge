@@ -135,6 +135,16 @@ public class MessageController {
      */
     @MessageMapping("/chat")
     public void processMessage(@Payload Map<String, Object> payload) {
+        // A malformed STOMP payload (missing senderId/receiverId/content)
+        // previously NPE'd on .toString() and was logged as the useless
+        // 'Error processing WebSocket message: null'. Reject it up front
+        // with a log line that says what was missing.
+        if (payload == null || payload.get("senderId") == null
+                || payload.get("receiverId") == null
+                || payload.get("content") == null) {
+            System.err.println("Ignoring WebSocket message with missing senderId, receiverId or content");
+            return;
+        }
         try {
             Long senderId = Long.valueOf(payload.get("senderId").toString());
             Long receiverId = Long.valueOf(payload.get("receiverId").toString());
