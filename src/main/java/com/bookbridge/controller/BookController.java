@@ -60,7 +60,7 @@ public class BookController {
             @RequestParam(value = "sort", defaultValue = "createdAt") String sort,
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
-        Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Sort.Direction sortDirection = parseDirection(direction);
         Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sanitizeSort(sort)));
         
         Page<Book> books = bookService.getAllBooks(pageable);
@@ -168,7 +168,7 @@ public class BookController {
             @RequestParam(value = "sort", defaultValue = "createdAt") String sort,
             @RequestParam(value = "direction", defaultValue = "DESC") String direction) {
         
-        Sort.Direction sortDirection = direction.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Sort.Direction sortDirection = parseDirection(direction);
         Pageable pageable = PageRequest.of(clampPage(page), clampSize(size), Sort.by(sortDirection, sanitizeSort(sort)));
 
         Page<Book> books;
@@ -359,6 +359,22 @@ public class BookController {
         }
     }
     
+    /**
+     * Parses the requested sort direction. Only ASC (any case, padded
+     * values included) sorts ascending; anything else, including a
+     * missing value, falls back to the DESC default. The raw value was
+     * compared untrimmed, so direction= ASC silently sorted DESC even
+     * though sanitizeSort already trims the sort field.
+     *
+     * @param direction the requested direction, may be null
+     * @return the sort direction to use
+     */
+    private Sort.Direction parseDirection(String direction) {
+        return direction != null && direction.trim().equalsIgnoreCase("ASC")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+    }
+
     /**
      * Returns the requested sort field when it names a sortable book
      * property, otherwise the default. The raw request value went
