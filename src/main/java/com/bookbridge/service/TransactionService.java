@@ -159,6 +159,14 @@ public class TransactionService {
             throw new IllegalArgumentException("Transaction amount must not be negative");
         }
 
+        // Store the delivery address trimmed, with a blank one as null,
+        // like notification links: a whitespace-only address otherwise
+        // reads as "address given" to the seller.
+        if (transaction.getDeliveryAddress() != null) {
+            String address = transaction.getDeliveryAddress().trim();
+            transaction.setDeliveryAddress(address.isEmpty() ? null : address);
+        }
+
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setStatus(TransactionStatus.PENDING);
         
