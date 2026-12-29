@@ -32,3 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 uploads/
+
+### Local files ###
+.env
+*.log
