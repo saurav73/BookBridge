@@ -230,6 +230,7 @@ public class BookService {
         // both here so the controller returns 400 instead of saving them.
         book.setTitle(requireNonBlank(book.getTitle(), "Title"));
         book.setAuthor(requireNonBlank(book.getAuthor(), "Author"));
+        book.setDescription(normalizeDescription(book.getDescription()));
         requireValidPrice(book.getPrice());
 
         book.setOwner(owner);
@@ -296,7 +297,9 @@ public class BookService {
         }
         
         if (bookDetails.getDescription() != null) {
-            book.setDescription(bookDetails.getDescription());
+            // A provided blank description clears the stored one instead
+            // of persisting whitespace; null still means leave unchanged.
+            book.setDescription(normalizeDescription(bookDetails.getDescription()));
         }
         
         // Update book image if provided
@@ -390,6 +393,21 @@ public class BookService {
             throw new IllegalArgumentException(field + " must not be blank");
         }
         return value.trim();
+    }
+
+    /**
+     * Returns the trimmed description, or null when it is null or blank,
+     * so a whitespace-only description is never stored as-is. Title and
+     * author were already trimmed; the description was saved raw.
+     *
+     * @param description the description to normalize, may be null
+     * @return the trimmed description, or null
+     */
+    private String normalizeDescription(String description) {
+        if (description == null || description.trim().isEmpty()) {
+            return null;
+        }
+        return description.trim();
     }
 
     /**
