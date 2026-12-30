@@ -2,6 +2,7 @@ package com.bookbridge.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import javax.servlet.http.HttpSession;
@@ -56,9 +57,12 @@ public class UserService {
                     "Username, email, password and full name must not be blank");
         }
         // Trim identity fields so the duplicate checks below compare the
-        // values that are actually stored (' alice ' vs 'alice').
+        // values that are actually stored (' alice ' vs 'alice'). Email
+        // is also lower-cased: mailbox names are case-insensitive, so
+        // 'Alice@Example.com' and 'alice@example.com' are one account,
+        // not two, whatever collation the database happens to use.
         user.setUsername(user.getUsername().trim());
-        user.setEmail(user.getEmail().trim());
+        user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         user.setFullName(user.getFullName().trim());
 
         if (userRepository.existsByUsername(user.getUsername())) {
@@ -260,7 +264,8 @@ public class UserService {
             userDetails.setUsername(userDetails.getUsername().trim());
         }
         if (userDetails.getEmail() != null) {
-            userDetails.setEmail(userDetails.getEmail().trim());
+            // Same normalization as registration (trim + lower case).
+            userDetails.setEmail(userDetails.getEmail().trim().toLowerCase(Locale.ROOT));
         }
         if (userDetails.getFullName() != null) {
             userDetails.setFullName(userDetails.getFullName().trim());
@@ -276,7 +281,11 @@ public class UserService {
         }
         
         if (userDetails.getEmail() != null && !userDetails.getEmail().equals(user.getEmail())) {
-            if (userRepository.existsByEmail(userDetails.getEmail())) {
+            // A case-only change of the user's own stored email (a row
+            // saved before lower-casing) is not a duplicate of itself,
+            // so only run the exists check for a genuinely new address.
+            if (!userDetails.getEmail().equalsIgnoreCase(user.getEmail())
+                    && userRepository.existsByEmail(userDetails.getEmail())) {
                 throw new UserAlreadyExistsException("Email already exists");
             }
             user.setEmail(userDetails.getEmail());
