@@ -146,10 +146,16 @@ public class MessageController {
             return;
         }
         try {
-            Long senderId = Long.valueOf(payload.get("senderId").toString());
-            Long receiverId = Long.valueOf(payload.get("receiverId").toString());
+            // Ids may arrive as padded strings (" 3 ") from form-style
+            // clients; Long.valueOf rejects the spaces and the whole
+            // message was dropped. Trim before parsing, and treat a
+            // blank optional bookId as no book instead of an error.
+            Long senderId = Long.valueOf(payload.get("senderId").toString().trim());
+            Long receiverId = Long.valueOf(payload.get("receiverId").toString().trim());
             String content = payload.get("content").toString();
-            Long bookId = payload.get("bookId") != null ? Long.valueOf(payload.get("bookId").toString()) : null;
+            String bookIdText = payload.get("bookId") != null
+                    ? payload.get("bookId").toString().trim() : "";
+            Long bookId = bookIdText.isEmpty() ? null : Long.valueOf(bookIdText);
             
             User sender = userService.getUserById(senderId);
             User receiver = userService.getUserById(receiverId);
