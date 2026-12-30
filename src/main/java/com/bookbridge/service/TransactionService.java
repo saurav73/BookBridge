@@ -135,7 +135,8 @@ public class TransactionService {
      * @return the saved transaction
      * @throws IllegalArgumentException if the transaction, book, buyer,
      *         seller or type is missing, the buyer and seller are the same
-     *         user, or the amount is negative, NaN or infinite
+     *         user, the amount is negative, NaN or infinite, or the
+     *         exchange book is the book being requested
      */
     @Transactional
     public Transaction createTransaction(Transaction transaction) {
@@ -153,6 +154,18 @@ public class TransactionService {
         if (transaction.getBuyer() == transaction.getSeller()
                 || (buyerId != null && buyerId.equals(sellerId))) {
             throw new IllegalArgumentException("Buyer and seller must be two different users");
+        }
+        // An exchange book only means something on an EXCHANGE: the
+        // controller accepts exchangeBookId for any type, so a SALE or
+        // DONATION could be stored (and returned) naming a book nobody
+        // offered. Clear it instead of persisting the stray reference,
+        // and never let the offered book be the requested book itself.
+        if (transaction.getType() != TransactionType.EXCHANGE) {
+            transaction.setExchangeBook(null);
+        } else if (transaction.getExchangeBook() != null
+                && transaction.getBook().getId() != null
+                && transaction.getBook().getId().equals(transaction.getExchangeBook().getId())) {
+            throw new IllegalArgumentException("Exchange book must be a different book");
         }
         Double amount = transaction.getAmount();
         if (amount != null && (amount < 0 || amount.isNaN() || amount.isInfinite())) {
