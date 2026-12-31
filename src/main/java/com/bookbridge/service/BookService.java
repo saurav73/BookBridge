@@ -215,8 +215,8 @@ public class BookService {
      * @param owner the listing owner
      * @return the saved book
      * @throws IllegalArgumentException if the book or owner is null, the
-     *         title/author is blank, the condition or listing type is
-     *         null, or the price is invalid
+     *         title/author is blank, the category, condition or listing
+     *         type is null, or the price is invalid
      */
     @Transactional
     public Book createBook(Book book, MultipartFile image, User owner) {
@@ -231,12 +231,15 @@ public class BookService {
         // both here so the controller returns 400 instead of saving them.
         book.setTitle(requireNonBlank(book.getTitle(), "Title"));
         book.setAuthor(requireNonBlank(book.getAuthor(), "Author"));
-        // Condition and listing type are required request params, but
-        // their columns are nullable: a null here was stored and the
-        // listing then matched no condition/listing-type search filter.
-        // (Update stays partial: null there means leave unchanged.)
-        if (book.getCondition() == null || book.getListingType() == null) {
-            throw new IllegalArgumentException("Book condition and listing type must not be null");
+        // Category, condition and listing type are required request
+        // params, but their columns are nullable: a null here was stored
+        // and the listing then matched no category/condition/listing-type
+        // search filter. (Update stays partial: null there means leave
+        // unchanged.)
+        if (book.getCategory() == null || book.getCondition() == null
+                || book.getListingType() == null) {
+            throw new IllegalArgumentException(
+                    "Book category, condition and listing type must not be null");
         }
         book.setDescription(normalizeDescription(book.getDescription()));
         requireValidPrice(book.getPrice());
