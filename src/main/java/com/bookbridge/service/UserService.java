@@ -162,13 +162,17 @@ public class UserService {
         if (session == null) {
             return null;
         }
-        Long userId = (Long) session.getAttribute(USER_SESSION_KEY);
-        
-        if (userId != null) {
-            return userRepository.findById(userId)
+        // The attribute is normally the Long id stored at login, but a
+        // stale or foreign session value of another type must read as
+        // logged out, not throw ClassCastException on every endpoint
+        // that resolves the current user.
+        Object userId = session.getAttribute(USER_SESSION_KEY);
+
+        if (userId instanceof Long) {
+            return userRepository.findById((Long) userId)
                     .orElse(null);
         }
-        
+
         return null;
     }
     
@@ -179,7 +183,9 @@ public class UserService {
      * @return true when a user is logged in
      */
     public boolean isAuthenticated(HttpSession session) {
-        return session != null && session.getAttribute(USER_SESSION_KEY) != null;
+        // Match getCurrentUser: only a Long user id counts as logged in.
+        return session != null
+                && session.getAttribute(USER_SESSION_KEY) instanceof Long;
     }
     
     /**
