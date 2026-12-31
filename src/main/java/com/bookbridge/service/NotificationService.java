@@ -101,11 +101,19 @@ public class NotificationService {
         
         Notification savedNotification = notificationRepository.save(notification);
         
-        // Send real-time notification via WebSocket
-        messagingTemplate.convertAndSendToUser(
-                notification.getUser().getUsername(),
-                "/queue/notifications",
-                savedNotification);
+        // Send real-time notification via WebSocket, when the recipient
+        // has a usable username to address it to. A legacy row with a
+        // null/blank username made convertAndSendToUser throw, which
+        // rolled back the saved notification (and the message or
+        // transaction that triggered it); the stored notification is
+        // still readable through the REST endpoints either way.
+        String username = notification.getUser().getUsername();
+        if (username != null && !username.trim().isEmpty()) {
+            messagingTemplate.convertAndSendToUser(
+                    username.trim(),
+                    "/queue/notifications",
+                    savedNotification);
+        }
         
         return savedNotification;
     }
