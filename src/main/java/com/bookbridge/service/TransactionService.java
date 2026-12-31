@@ -137,6 +137,7 @@ public class TransactionService {
      *         seller or type is missing, the buyer and seller are the same
      *         user, the amount is negative, NaN or infinite, or the
      *         exchange book is the book being requested
+     * @throws IllegalStateException if the book is not AVAILABLE
      */
     @Transactional
     public Transaction createTransaction(Transaction transaction) {
@@ -170,6 +171,13 @@ public class TransactionService {
         Double amount = transaction.getAmount();
         if (amount != null && (amount < 0 || amount.isNaN() || amount.isInfinite())) {
             throw new IllegalArgumentException("Transaction amount must not be negative");
+        }
+        // Only an available book can be requested. Without this a second
+        // buyer could request a PENDING book, or anyone could request a
+        // SOLD/EXCHANGED/DONATED one, and createTransaction would move it
+        // back to PENDING below as if it were still on offer.
+        if (transaction.getBook().getStatus() != BookStatus.AVAILABLE) {
+            throw new IllegalStateException("Book is not available for a new transaction");
         }
 
         // Store the delivery address trimmed, with a blank one as null,
