@@ -81,6 +81,17 @@ public class UserService {
         
         // Set creation time
         user.setCreatedAt(LocalDateTime.now());
+
+        // Clear server-owned fields a caller may have preset: a preset
+        // id makes save() merge over that existing account instead of
+        // inserting a new one, preset document paths would point the
+        // new account at files it never uploaded (later deleted as if
+        // its own), and a new account has never logged in. Uploads
+        // below set the document paths when files are actually given.
+        user.setId(null);
+        user.setIdCardImagePath(null);
+        user.setPanDocumentImagePath(null);
+        user.setLastLogin(null);
         
         // Store ID card image if provided
         if (idCardImage != null && !idCardImage.isEmpty()) {
