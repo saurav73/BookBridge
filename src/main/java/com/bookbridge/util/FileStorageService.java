@@ -127,7 +127,15 @@ public class FileStorageService {
             return;
         }
         try {
-            Files.deleteIfExists(resolveInsideUploadRoot(filePath));
+            Path resolved = resolveInsideUploadRoot(filePath);
+            // A stored path naming a directory (for example a corrupt
+            // image path of "book_images") is not a stored file:
+            // deleteIfExists removed the empty upload subdirectory, or
+            // threw DirectoryNotEmptyException and blocked the book or
+            // user deletion that triggered this cleanup.
+            if (!Files.isDirectory(resolved)) {
+                Files.deleteIfExists(resolved);
+            }
         } catch (IOException ex) {
             throw new FileStorageException("Could not delete file. Please try again!", ex);
         }
