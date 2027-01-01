@@ -159,7 +159,8 @@ public class BookService {
      * @param pageable the pagination and sorting request
      * @return the requested page of matching books
      * @throws IllegalArgumentException if a price bound is NaN or infinite,
-     *         or the minimum exceeds the maximum
+     *         the minimum exceeds the maximum, or the category id names
+     *         no existing category
      */
     public Page<Book> advancedSearch(
             String keyword,
@@ -193,8 +194,13 @@ public class BookService {
 
         Category category = null;
         if (categoryId != null) {
+            // An unknown category id used to fall back to a null filter,
+            // so search?categoryId=999 silently returned every book
+            // instead of telling the caller the category does not exist.
+            // The controller maps IllegalArgumentException to 400.
             category = categoryRepository.findById(categoryId)
-                    .orElse(null);
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Category not found with id: " + categoryId));
         }
         
         return bookRepository.advancedSearch(
