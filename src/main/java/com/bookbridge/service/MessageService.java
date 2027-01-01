@@ -145,11 +145,19 @@ public class MessageService {
         notification.setLink("/chats/" + chat.getId());
         notificationService.createNotification(notification);
         
-        // Send real-time notification via WebSocket
-        messagingTemplate.convertAndSendToUser(
-                receiver.getUsername(),
-                "/queue/messages",
-                message);
+        // Send real-time notification via WebSocket, when the receiver
+        // has a usable username to address it to. A legacy row with a
+        // null/blank username made convertAndSendToUser throw, which
+        // rolled back the saved message and its notification; both are
+        // still readable through the REST endpoints either way. This
+        // mirrors the guard NotificationService already applies.
+        String receiverUsername = receiver.getUsername();
+        if (receiverUsername != null && !receiverUsername.trim().isEmpty()) {
+            messagingTemplate.convertAndSendToUser(
+                    receiverUsername.trim(),
+                    "/queue/messages",
+                    message);
+        }
         
         return message;
     }
